@@ -239,6 +239,50 @@ form .full { grid-column: 1 / -1; }
 .install-txt b { font-weight: 600; }
 .install-act { display: flex; align-items: center; gap: 14px; }
 .ios-share { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+
+/* Abas */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+@media (min-width: 600px) { .tabs { display: inline-grid; grid-template-columns: auto auto; } }
+.tab { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-family: var(--display); font-weight: 600; font-size: 1rem; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+@media (min-width: 600px) { .tab { padding: 0 20px; font-size: 1.08rem; } }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.tab .count { font-family: var(--body); font-size: .78rem; font-weight: 600; letter-spacing: 0; margin-left: 6px; opacity: .7; }
+
+/* Filtro por centro de custo */
+.cc-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; }
+.cc-filter label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.cc-filter select { flex: 1 1 220px; max-width: 420px; }
+.select {
+  min-height: 44px; padding: 8px 34px 8px 12px; border-radius: 10px; border: 1px solid var(--line); background-color: var(--surface); font-size: 16px;
+  -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.cc-line { font-size: .8rem; font-weight: 600; color: var(--ink); margin-top: 3px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cc-line .cc-code { flex: none; font-size: .76rem; padding: 0 6px; }
+.cc-line span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Centros de custo */
+.view-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 18px 0 12px; }
+.view-h h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+.view-h p { margin: 0; font-size: .88rem; color: var(--muted); }
+.ccs { display: grid; gap: 12px; padding-bottom: 120px; }
+@media (min-width: 600px) { .ccs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .ccs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cc.off { opacity: .72; }
+.cc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.cc-code { font-family: var(--display); font-weight: 600; font-size: .95rem; letter-spacing: .06em; padding: 1px 8px; border-radius: 6px; background: var(--road); color: var(--on-road); }
+.cc-name { font-weight: 600; font-size: 1.08rem; margin: 0; overflow-wrap: anywhere; }
+.cc-meta { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.cc-total { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.1; }
+.share { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.share span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.cc-nums { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .88rem; color: var(--muted); }
+.cc-nums b { color: var(--ink); font-weight: 600; }
+.cc-act { display: flex; gap: 8px; margin-top: 4px; }
+.cc-act .btn { flex: 1; min-height: 42px; font-size: .92rem; padding: 0 12px; }
+.field-hint { font-size: .8rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -261,7 +305,25 @@ form .full { grid-column: 1 / -1; }
       <button class="link-btn" type="button" id="installClose">Agora não</button>
     </div>
   </div>
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" type="button" id="tabViagens" aria-controls="viewViagens">Viagens<span class="count" id="countViagens"></span></button>
+    <button class="tab" role="tab" type="button" id="tabCentros" aria-controls="viewCentros">Centros de custo<span class="count" id="countCentros"></span></button>
+  </div>
   <nav class="months" id="months" aria-label="Filtrar por mês"></nav>
+
+  <div id="viewCentros" role="tabpanel" aria-labelledby="tabCentros" hidden>
+    <div class="view-h">
+      <h2>Gastos por obra</h2>
+      <p id="ccPeriod"></p>
+    </div>
+    <div class="ccs" id="ccs"></div>
+  </div>
+
+  <div id="viewViagens" role="tabpanel" aria-labelledby="tabViagens">
+  <div class="cc-filter" id="ccFilterWrap" hidden>
+    <label for="ccFilter">Centro de custo</label>
+    <select class="select" id="ccFilter"></select>
+  </div>
   <section class="stats" id="stats" aria-label="Resumo"></section>
   <p class="note" id="note" hidden></p>
 
@@ -293,7 +355,7 @@ form .full { grid-column: 1 / -1; }
 
       <div class="panel">
         <h3>Backup</h3>
-        <p class="hint">As viagens ficam guardadas só neste aparelho. Salve um backup de vez em quando e use “Restaurar” para levar os dados a outro celular ou tablet.</p>
+        <p class="hint">As viagens e os centros de custo ficam guardados só neste aparelho. Salve um backup de vez em quando e use “Restaurar” para levar os dados a outro celular ou tablet.</p>
         <div class="backup-act">
           <button class="btn primary" type="button" id="backupBtn">Salvar backup</button>
           <button class="btn ghost" type="button" id="restoreBtn">Restaurar</button>
@@ -303,12 +365,39 @@ form .full { grid-column: 1 / -1; }
       </div>
     </aside>
   </div>
+  </div>
 </div>
 
-<button class="fab" id="fab" type="button" aria-label="Registrar nova viagem">
+<button class="fab" id="fab" type="button">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  Nova viagem
+  <span id="fabTxt">Nova viagem</span>
 </button>
+
+<div class="sheet-scrim" id="scrimCC" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ccTitle">
+    <div class="grabber"></div>
+    <div class="sheet-h">
+      <h2 id="ccTitle">Novo centro de custo</h2>
+      <button class="x" type="button" id="ccClose" aria-label="Fechar">×</button>
+    </div>
+    <form id="formCC" novalidate>
+      <div class="grid">
+        <div class="field" id="wccCod"><label for="fccCod">Código</label><input id="fccCod" class="odo" placeholder="CC-1042" autocomplete="off" autocapitalize="characters"></div>
+        <div class="field"><label for="fccStatus">Situação</label>
+          <select id="fccStatus"><option value="ativa">Em andamento</option><option value="encerrada">Encerrada</option></select>
+        </div>
+        <div class="field full" id="wccNome"><label for="fccNome">Nome da obra</label><input id="fccNome" placeholder="Residencial Boa Viagem" autocomplete="off" autocapitalize="words"></div>
+        <div class="field"><label for="fccLocal">Cidade / endereço</label><input id="fccLocal" placeholder="Recife – PE" autocomplete="off" autocapitalize="words"></div>
+        <div class="field"><label for="fccResp">Responsável</label><input id="fccResp" placeholder="Eng. responsável" autocomplete="off" autocapitalize="words"></div>
+      </div>
+      <div class="errmsg" id="ccErr" role="alert"></div>
+      <div class="actions">
+        <button class="btn primary" type="submit" id="ccSave">Salvar centro de custo</button>
+        <button class="btn danger" type="button" id="ccDel" hidden>Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="sheet-scrim" id="scrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -320,6 +409,7 @@ form .full { grid-column: 1 / -1; }
     <form id="form" novalidate>
       <div class="grid">
         <div class="field full"><label for="fData">Data</label><input id="fData" type="date" required></div>
+        <div class="field full"><label for="fCC">Centro de custo (obra)</label><select id="fCC"></select><span class="field-hint" id="fCCHint" hidden>Cadastre as obras na aba Centros de custo para separar os gastos por obra.</span></div>
         <div class="field"><label for="fOrig">Saída</label><input id="fOrig" placeholder="Recife" autocomplete="off" autocapitalize="words"></div>
         <div class="field"><label for="fDest">Destino</label><input id="fDest" placeholder="Caruaru" autocomplete="off" autocapitalize="words"></div>
         <div class="field" id="wIni"><label for="fIni">Km inicial</label><input id="fIni" class="odo" inputmode="numeric" placeholder="45230"></div>
@@ -357,7 +447,9 @@ form .full { grid-column: 1 / -1; }
 <script>
 (function () {
   const LS_KEY = 'controle-viagens-v1';
-  const state = { trips: [], month: 'all', editing: null, loading: true, readOnly: false };
+  const CC_KEY = 'controle-viagens-centros-v1';
+  const TAB_KEY = 'controle-viagens-aba';
+  const state = { trips: [], centros: [], month: 'all', cc: 'all', tab: 'viagens', editing: null, editingCC: null, loading: true, readOnly: false };
   const $ = (id) => document.getElementById(id);
 
   // ---------- formatação pt-BR ----------
@@ -406,21 +498,36 @@ form .full { grid-column: 1 / -1; }
     };
   }
   const sorted = () => state.trips.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0));
-  const filtered = () => sorted().filter(t => state.month === 'all' || (t.data || '').slice(0, 7) === state.month);
+  const inMonth = (t) => state.month === 'all' || (t.data || '').slice(0, 7) === state.month;
+  const inCC = (t) => state.cc === 'all' || (state.cc === 'none' ? !ccById(t.centro) : t.centro === state.cc);
+  const byMonth = () => sorted().filter(inMonth);
+  const filtered = () => byMonth().filter(inCC);
+
+  // ---------- centros de custo ----------
+  const ccById = (id) => id ? state.centros.find(c => c.id === id) || null : null;
+  const ccLabel = (c) => (c.codigo ? c.codigo + ' · ' : '') + c.nome;
+  const ccSorted = () => state.centros.slice().sort((a, b) =>
+    (a.status === 'encerrada') - (b.status === 'encerrada') || (a.codigo || a.nome).localeCompare(b.codigo || b.nome, 'pt-BR', { numeric: true }));
 
   // ---------- armazenamento ----------
-  function lsLoad() { try { const v = JSON.parse(localStorage.getItem(LS_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function lsWrite() { try { localStorage.setItem(LS_KEY, JSON.stringify(state.trips)); } catch (e) { toast('Não foi possível salvar neste navegador.'); } }
+  function lsRead(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function lsPut(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { toast('Não foi possível salvar neste navegador.'); } }
+  const lsWrite = () => lsPut(LS_KEY, state.trips);
+  const ccWrite = () => lsPut(CC_KEY, state.centros);
 
-  const localStore = {
-    async save(t) { const i = state.trips.findIndex(x => x.id === t.id); if (i >= 0) state.trips[i] = t; else state.trips.push(t); lsWrite(); render(); renderBackupInfo(); },
-    async remove(id) { state.trips = state.trips.filter(x => x.id !== id); lsWrite(); render(); renderBackupInfo(); }
+  function upsert(list, item) { const i = list.findIndex(x => x.id === item.id); if (i >= 0) list[i] = item; else list.push(item); }
+  const store = {
+    async save(t) { upsert(state.trips, t); lsWrite(); render(); },
+    async remove(id) { state.trips = state.trips.filter(x => x.id !== id); lsWrite(); render(); },
+    async saveCC(c) { upsert(state.centros, c); ccWrite(); render(); },
+    async removeCC(id) { state.centros = state.centros.filter(x => x.id !== id); ccWrite(); render(); }
   };
-  const store = localStore;
+  const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   function init() {
-    state.trips = lsLoad(); state.loading = false;
-    render(); renderBackupInfo();
+    state.trips = lsRead(LS_KEY); state.centros = lsRead(CC_KEY); state.loading = false;
+    try { if (localStorage.getItem(TAB_KEY) === 'centros') state.tab = 'centros'; } catch (e) {}
+    render();
     // pede ao navegador para não apagar os dados quando faltar espaço
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -455,13 +562,13 @@ form .full { grid-column: 1 / -1; }
   function renderBackupInfo() {
     let last = null;
     try { last = localStorage.getItem(BK_KEY); } catch (e) {}
-    const n = state.trips.length;
-    $('backupInfo').textContent = (n === 1 ? '1 viagem salva' : n + ' viagens salvas') + ' neste aparelho. ' +
+    const n = state.trips.length, m = state.centros.length;
+    $('backupInfo').textContent = (n === 1 ? '1 viagem' : n + ' viagens') + ' e ' + (m === 1 ? '1 centro de custo' : m + ' centros de custo') + ' neste aparelho. ' +
       (last ? 'Último backup: ' + new Date(Number(last)).toLocaleDateString('pt-BR') + '.' : 'Nenhum backup feito ainda.');
   }
   $('backupBtn').addEventListener('click', async () => {
-    if (!state.trips.length) { toast('Ainda não há viagens para salvar.'); return; }
-    const payload = JSON.stringify({ app: 'controle-de-viagens', versao: 1, gerado: new Date().toISOString(), viagens: state.trips }, null, 1);
+    if (!state.trips.length && !state.centros.length) { toast('Ainda não há dados para salvar.'); return; }
+    const payload = JSON.stringify({ app: 'controle-de-viagens', versao: 2, gerado: new Date().toISOString(), centros: state.centros, viagens: state.trips }, null, 1);
     const ok = await saveFile('backup-viagens-' + todayISO() + '.json', payload, 'application/json');
     if (ok) { try { localStorage.setItem(BK_KEY, String(Date.now())); } catch (e) {} renderBackupInfo(); }
   });
@@ -472,16 +579,20 @@ form .full { grid-column: 1 / -1; }
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      const list = Array.isArray(data) ? data : data.viagens;
-      if (!Array.isArray(list)) throw new Error('formato');
+      const list = Array.isArray(data) ? data : (Array.isArray(data.viagens) ? data.viagens : []);
+      const ccList = Array.isArray(data.centros) ? data.centros : [];
       const ok = list.filter(t => t && t.id && t.data && isFinite(t.kmIni) && isFinite(t.kmFim) && isFinite(t.litros) && isFinite(t.preco));
-      if (!ok.length) throw new Error('vazio');
-      const byId = new Map(state.trips.map(t => [t.id, t]));
-      let novas = 0;
-      ok.forEach(t => { if (!byId.has(t.id)) novas++; byId.set(t.id, t); });
-      state.trips = [...byId.values()];
-      lsWrite(); render(); renderBackupInfo();
-      toast(novas ? novas + (novas === 1 ? ' viagem restaurada' : ' viagens restauradas') : 'Backup já estava todo neste aparelho');
+      const okCC = ccList.filter(c => c && c.id && c.nome);
+      if (!ok.length && !okCC.length) throw new Error('vazio');
+      const merge = (cur, inc) => { const byId = new Map(cur.map(x => [x.id, x])); let novos = 0; inc.forEach(x => { if (!byId.has(x.id)) novos++; byId.set(x.id, x); }); return [[...byId.values()], novos]; };
+      let novas, novosCC;
+      [state.trips, novas] = merge(state.trips, ok);
+      [state.centros, novosCC] = merge(state.centros, okCC);
+      lsWrite(); ccWrite(); render();
+      const partes = [];
+      if (novas) partes.push(novas + (novas === 1 ? ' viagem' : ' viagens'));
+      if (novosCC) partes.push(novosCC + (novosCC === 1 ? ' centro de custo' : ' centros de custo'));
+      toast(partes.length ? 'Restaurado: ' + partes.join(' e ') : 'Backup já estava todo neste aparelho');
     } catch (err) {
       toast('Esse arquivo não é um backup do Controle de Viagens.');
     }
@@ -532,7 +643,90 @@ form .full { grid-column: 1 / -1; }
 
   // ---------- renderização ----------
   function render() {
-    renderMonths(); renderStats(); renderTrips(); renderChart();
+    renderTabs(); renderMonths(); renderCCFilter(); renderStats(); renderTrips(); renderChart(); renderCentros(); renderBackupInfo();
+  }
+
+  function renderTabs() {
+    const v = state.tab === 'viagens';
+    $('tabViagens').setAttribute('aria-selected', String(v));
+    $('tabCentros').setAttribute('aria-selected', String(!v));
+    $('viewViagens').hidden = !v;
+    $('viewCentros').hidden = v;
+    $('countViagens').textContent = state.trips.length || '';
+    $('countCentros').textContent = state.centros.length || '';
+    $('fabTxt').textContent = v ? 'Nova viagem' : 'Novo centro';
+    $('fab').setAttribute('aria-label', v ? 'Registrar nova viagem' : 'Cadastrar novo centro de custo');
+  }
+  function setTab(tab) {
+    state.tab = tab;
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+    render();
+    window.scrollTo({ top: 0 });
+  }
+  $('tabViagens').onclick = () => setTab('viagens');
+  $('tabCentros').onclick = () => setTab('centros');
+
+  function renderCCFilter() {
+    const wrap = $('ccFilterWrap'), sel = $('ccFilter');
+    const semCentro = state.trips.some(t => !ccById(t.centro));
+    if (state.cc !== 'all' && state.cc !== 'none' && !ccById(state.cc)) state.cc = 'all';
+    if (state.cc === 'none' && !semCentro) state.cc = 'all';
+    wrap.hidden = state.centros.length === 0;
+    let html = '<option value="all">Todas as obras</option>';
+    ccSorted().forEach(c => { html += `<option value="${esc(c.id)}">${esc(ccLabel(c))}${c.status === 'encerrada' ? ' (encerrada)' : ''}</option>`; });
+    if (semCentro) html += '<option value="none">Sem centro de custo</option>';
+    sel.innerHTML = html;
+    sel.value = state.cc;
+  }
+  $('ccFilter').addEventListener('change', (e) => { state.cc = e.target.value; render(); });
+
+  function renderCentros() {
+    const el = $('ccs');
+    $('ccPeriod').textContent = state.month === 'all' ? 'Todo o período' : monthName(state.month);
+    if (!state.centros.length) {
+      el.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Nenhum centro de custo cadastrado</h3>
+        <p>Cadastre cada obra com o código do centro de custo. Ao registrar uma viagem, escolha a obra, e aqui você vê quanto cada uma gastou com combustível e pedágio.</p>
+        <button class="btn primary" type="button" id="ccEmptyAdd">Cadastrar o primeiro centro</button></div>`;
+      $('ccEmptyAdd').onclick = () => openCC(null);
+      return;
+    }
+    const list = byMonth();
+    const totalPeriodo = list.reduce((s, t) => s + calc(t).total, 0);
+    const grupos = ccSorted().map(c => ({ c, s: summary(list.filter(t => t.centro === c.id)) }));
+    grupos.sort((a, b) => ((a.c.status === 'encerrada') - (b.c.status === 'encerrada')) || (b.s.comb + b.s.outros) - (a.s.comb + a.s.outros));
+    const sem = list.filter(t => !ccById(t.centro));
+    if (sem.length) grupos.push({ c: null, s: summary(sem) });
+    el.innerHTML = '';
+    grupos.forEach(({ c, s }) => {
+      const total = s.comb + s.outros;
+      const pct = totalPeriodo > 0 ? total / totalPeriodo * 100 : 0;
+      const art = document.createElement('article');
+      art.className = 'cc' + (c && c.status === 'encerrada' ? ' off' : '');
+      const meta = c ? [c.local, c.responsavel].filter(Boolean).map(esc).join(' · ') : 'Viagens sem obra escolhida';
+      art.innerHTML = `
+        <div class="cc-head">
+          ${c && c.codigo ? `<span class="cc-code">${esc(c.codigo)}</span>` : '<span></span>'}
+          ${c && c.status === 'encerrada' ? '<span class="pill">Encerrada</span>' : ''}
+        </div>
+        <h3 class="cc-name">${c ? esc(c.nome) : 'Sem centro de custo'}</h3>
+        ${meta ? `<div class="cc-meta">${meta}</div>` : ''}
+        <div class="cc-total num">${fmtBRL.format(total)}</div>
+        <div class="share" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <div class="cc-meta num">${s.n ? fmt(pct, 0) + '% do gasto do período' + (s.outros ? ' · ' + fmtBRL.format(s.outros) + ' em pedágio/outros' : '') : 'Nenhuma viagem no período'}</div>
+        <div class="cc-nums num">
+          <span><b>${s.n}</b> ${s.n === 1 ? 'viagem' : 'viagens'}</span>
+          <span><b>${fmtInt(s.dist)}</b> km</span>
+          ${s.kml ? `<span><b>${fmt(s.kml, 1)}</b> km/L</span>` : ''}
+          ${s.custoKm ? `<span><b>${fmtBRL.format(s.custoKm)}</b>/km</span>` : ''}
+        </div>
+        <div class="cc-act">
+          <button class="btn ghost" type="button" data-ver="${c ? esc(c.id) : 'none'}" ${s.n ? '' : 'disabled'}>Ver viagens</button>
+          ${c ? `<button class="btn ghost" type="button" data-edit="${esc(c.id)}">Editar</button>` : ''}
+        </div>`;
+      el.appendChild(art);
+    });
+    el.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { state.cc = b.dataset.ver; setTab('viagens'); });
+    el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openCC(ccById(b.dataset.edit)));
   }
 
   function renderMonths() {
@@ -574,6 +768,10 @@ form .full { grid-column: 1 / -1; }
     const el = $('trips');
     const list = filtered();
     if (state.loading) { el.innerHTML = '<div class="empty"><p>Carregando suas viagens…</p></div>'; return; }
+    if (!list.length && state.cc !== 'all') {
+      el.innerHTML = '<div class="empty"><h3>Nenhuma viagem nesta obra</h3><p>Não há viagens deste centro de custo no período escolhido.</p></div>';
+      return;
+    }
     if (!list.length) {
       el.innerHTML = `<div class="empty"><h3>Nenhuma viagem registrada</h3>
         <p>Anote o km do painel na saída e na chegada, os litros e o preço do litro. O app calcula a distância, o consumo em km/L e quanto você gastou.</p>
@@ -593,9 +791,11 @@ form .full { grid-column: 1 / -1; }
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'trip';
       b.setAttribute('aria-label', 'Editar viagem de ' + dateLabel(t.data));
+      const cc = ccById(t.centro);
+      const ccLine = cc ? `<div class="cc-line">${cc.codigo ? `<span class="cc-code">${esc(cc.codigo)}</span>` : ''}<span>${esc(cc.nome)}</span></div>` : '';
       b.innerHTML = `
         <div class="trip-top">
-          <div style="min-width:0"><div class="route">${route}</div><div class="date">${dateLabel(t.data)}</div></div>
+          <div style="min-width:0"><div class="route">${route}</div><div class="date">${dateLabel(t.data)}</div>${ccLine}</div>
           <div class="price num">${fmtBRL.format(c.total)}</div>
         </div>
         <div class="trip-row num">
@@ -640,8 +840,22 @@ form .full { grid-column: 1 / -1; }
   }
 
   // ---------- formulário ----------
-  const F = { data: $('fData'), orig: $('fOrig'), dest: $('fDest'), ini: $('fIni'), fim: $('fFim'), lit: $('fLit'), pre: $('fPre'), comb: $('fComb'), out: $('fOut'), obs: $('fObs') };
+  const F = { data: $('fData'), cc: $('fCC'), orig: $('fOrig'), dest: $('fDest'), ini: $('fIni'), fim: $('fFim'), lit: $('fLit'), pre: $('fPre'), comb: $('fComb'), out: $('fOut'), obs: $('fObs') };
   let armed = null;
+
+  // obras em andamento + a obra já gravada na viagem (mesmo se encerrada)
+  function fillCCSelect(selected) {
+    let html = '<option value="">Sem centro de custo</option>';
+    ccSorted().filter(c => c.status !== 'encerrada' || c.id === selected).forEach(c => {
+      html += `<option value="${esc(c.id)}">${esc(ccLabel(c))}${c.status === 'encerrada' ? ' (encerrada)' : ''}</option>`;
+    });
+    F.cc.innerHTML = html;
+    F.cc.value = ccById(selected) ? selected : '';
+    $('fCCHint').hidden = state.centros.length > 0;
+  }
+
+  function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheet(id) { $(id).hidden = true; if ($('scrim').hidden && $('scrimCC').hidden) document.body.style.overflow = ''; }
 
   function openForm(t) {
     if (state.loading) return;
@@ -662,16 +876,20 @@ form .full { grid-column: 1 / -1; }
       F.pre.value = last ? decStr(last.preco, 2) : ''; F.comb.value = last ? (last.combustivel || 'Gasolina comum') : 'Gasolina comum';
       F.out.value = ''; F.obs.value = '';
     }
+    // nova viagem: usa a obra filtrada na tela ou, se não houver, a da última viagem
+    const ccPadrao = t ? t.centro
+      : (ccById(state.cc) && ccById(state.cc).status !== 'encerrada' ? state.cc
+        : (last && ccById(last.centro) && ccById(last.centro).status !== 'encerrada' ? last.centro : ''));
+    fillCCSelect(ccPadrao);
     updatePreview();
-    $('scrim').hidden = false;
-    document.body.style.overflow = 'hidden';
+    openSheet('scrim');
     setTimeout(() => (t ? F.data : (F.ini.value ? F.fim : F.ini)).focus({ preventScroll: true }), 60);
   }
-  function closeForm() { $('scrim').hidden = true; document.body.style.overflow = ''; state.editing = null; disarm(); }
+  function closeForm() { closeSheet('scrim'); state.editing = null; disarm(); }
 
   function readForm() {
     return {
-      data: F.data.value, origem: F.orig.value.trim(), destino: F.dest.value.trim(),
+      data: F.data.value, centro: F.cc.value || '', origem: F.orig.value.trim(), destino: F.dest.value.trim(),
       kmIni: parseKm(F.ini.value), kmFim: parseKm(F.fim.value),
       litros: parseDec(F.lit.value), preco: parseDec(F.pre.value),
       combustivel: F.comb.value, outros: parseDec(F.out.value) || 0, obs: F.obs.value.trim()
@@ -706,7 +924,7 @@ form .full { grid-column: 1 / -1; }
     const errs = validate(t);
     if (errs.length) { $('formErr').textContent = errs[0]; return; }
     const ed = state.editing;
-    t.id = ed ? ed.id : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    t.id = ed ? ed.id : newId('v');
     t.criado = ed ? (ed.criado || Date.now()) : Date.now();
     $('saveBtn').disabled = true;
     try {
@@ -738,10 +956,71 @@ form .full { grid-column: 1 / -1; }
     catch (err) { $('formErr').textContent = writeError(err); disarm(); }
   });
 
-  $('fab').onclick = () => openForm(null);
+  // ---------- formulário do centro de custo ----------
+  const G = { cod: $('fccCod'), nome: $('fccNome'), local: $('fccLocal'), resp: $('fccResp'), status: $('fccStatus') };
+  let armedCC = null;
+
+  function openCC(c) {
+    state.editingCC = c;
+    $('ccTitle').textContent = c ? 'Editar centro de custo' : 'Novo centro de custo';
+    $('ccSave').textContent = c ? 'Salvar alterações' : 'Salvar centro de custo';
+    $('ccDel').hidden = !c; disarmCC();
+    $('ccErr').textContent = '';
+    ['wccCod', 'wccNome'].forEach(id => $(id).classList.remove('err'));
+    G.cod.value = c ? c.codigo || '' : '';
+    G.nome.value = c ? c.nome : '';
+    G.local.value = c ? c.local || '' : '';
+    G.resp.value = c ? c.responsavel || '' : '';
+    G.status.value = c ? c.status || 'ativa' : 'ativa';
+    openSheet('scrimCC');
+    setTimeout(() => (c ? G.nome : G.cod).focus({ preventScroll: true }), 60);
+  }
+  function closeCC() { closeSheet('scrimCC'); state.editingCC = null; disarmCC(); }
+
+  $('formCC').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ed = state.editingCC;
+    const c = {
+      id: ed ? ed.id : newId('cc'),
+      codigo: G.cod.value.trim().toUpperCase(), nome: G.nome.value.trim(),
+      local: G.local.value.trim(), responsavel: G.resp.value.trim(), status: G.status.value,
+      criado: ed ? (ed.criado || Date.now()) : Date.now()
+    };
+    $('wccNome').classList.toggle('err', !c.nome);
+    if (!c.nome) { $('ccErr').textContent = 'Informe o nome da obra.'; return; }
+    const repetido = c.codigo && state.centros.some(x => x.id !== c.id && (x.codigo || '').toUpperCase() === c.codigo);
+    $('wccCod').classList.toggle('err', !!repetido);
+    if (repetido) { $('ccErr').textContent = 'Já existe um centro de custo com o código ' + c.codigo + '.'; return; }
+    await store.saveCC(c);
+    closeCC();
+    toast(ed ? 'Centro de custo atualizado' : 'Centro de custo cadastrado');
+  });
+
+  function disarmCC() { clearTimeout(armedCC); armedCC = null; const b = $('ccDel'); b.classList.remove('armed'); b.textContent = 'Excluir'; }
+  $('ccDel').addEventListener('click', async () => {
+    const c = state.editingCC;
+    if (!c) return;
+    const usadas = state.trips.filter(t => t.centro === c.id).length;
+    if (usadas) {
+      $('ccErr').textContent = (usadas === 1 ? 'Há 1 viagem' : 'Há ' + usadas + ' viagens') + ' nesta obra, então ela não pode ser excluída. Mude a situação para “Encerrada” para tirá-la da lista de novas viagens.';
+      return;
+    }
+    if (!armedCC) {
+      const b = $('ccDel'); b.classList.add('armed'); b.textContent = 'Toque de novo para excluir';
+      armedCC = setTimeout(disarmCC, 4000); return;
+    }
+    await store.removeCC(c.id); closeCC(); toast('Centro de custo excluído');
+  });
+
+  $('fab').onclick = () => state.tab === 'centros' ? openCC(null) : openForm(null);
   $('closeBtn').onclick = closeForm;
+  $('ccClose').onclick = closeCC;
   $('scrim').addEventListener('click', (e) => { if (e.target === $('scrim')) closeForm(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('scrim').hidden) closeForm(); });
+  $('scrimCC').addEventListener('click', (e) => { if (e.target === $('scrimCC')) closeCC(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('scrimCC').hidden) closeCC(); else if (!$('scrim').hidden) closeForm();
+  });
 
   // ---------- exportar CSV ----------
   $('exportBtn').addEventListener('click', async () => {
@@ -750,12 +1029,14 @@ form .full { grid-column: 1 / -1; }
     if (!list.length) { toast('Não há viagens para exportar.'); return; }
     const n = (v, d) => decStr(v, d);
     const q = (s) => '"' + String(s || '').replace(/"/g, '""') + '"';
-    const rows = [['Data', 'Saída', 'Destino', 'Km inicial', 'Km final', 'Distância (km)', 'Litros', 'Preço/L (R$)', 'Combustível (R$)', 'Pedágio/outros (R$)', 'Total (R$)', 'Consumo (km/L)', 'Tipo', 'Observação'].join(';')];
+    const rows = [['Data', 'Centro de custo', 'Obra', 'Saída', 'Destino', 'Km inicial', 'Km final', 'Distância (km)', 'Litros', 'Preço/L (R$)', 'Combustível (R$)', 'Pedágio/outros (R$)', 'Total (R$)', 'Consumo (km/L)', 'Tipo', 'Observação'].join(';')];
     list.slice().reverse().forEach(t => {
-      const c = calc(t);
-      rows.push([t.data, q(t.origem), q(t.destino), t.kmIni, t.kmFim, c.dist, n(t.litros, 2), n(t.preco, 2), n(c.comb, 2), n(c.outros, 2), n(c.total, 2), c.kml ? n(c.kml, 2) : '', q(t.combustivel), q(t.obs)].join(';'));
+      const c = calc(t), cc = ccById(t.centro);
+      rows.push([t.data, q(cc && cc.codigo), q(cc && cc.nome), q(t.origem), q(t.destino), t.kmIni, t.kmFim, c.dist, n(t.litros, 2), n(t.preco, 2), n(c.comb, 2), n(c.outros, 2), n(c.total, 2), c.kml ? n(c.kml, 2) : '', q(t.combustivel), q(t.obs)].join(';'));
     });
-    const name = 'viagens-' + (state.month === 'all' ? 'todas' : state.month) + '.csv';
+    const ccSel = ccById(state.cc);
+    const sufixo = ccSel ? '-' + (ccSel.codigo || ccSel.nome).replace(/[^\w-]+/g, '_') : (state.cc === 'none' ? '-sem-centro' : '');
+    const name = 'viagens-' + (state.month === 'all' ? 'todas' : state.month) + sufixo + '.csv';
     try { await exporter(name, rows.join('\r\n')); } catch (e) { toast('Não foi possível gerar o arquivo.'); }
   });
 
