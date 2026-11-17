@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle de Viagens</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a36">
+<meta name="description" content="Registro de viagens com km rodados, litros, consumo e gastos de combustível.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Viagens">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: faixa de estrada no topo, painel de números, lista de viagens + coluna lateral (gráfico e calculadora) no tablet; tudo empilhado no celular. */
+:root {
+  --bg: #eef1ef;
+  --surface: #ffffff;
+  --surface-2: #f5f7f6;
+  --ink: #15211f;
+  --muted: #5a6a66;
+  --line: #d6dddb;
+  --road: #1e3a36;
+  --on-road: #f2f4f0;
+  --on-road-muted: #a9bdb8;
+  --bar: #2f5a54;
+  --accent: #e3a20b;
+  --accent-ink: #1b1505;
+  --good: #2b8553;
+  --good-bg: #e2f2e8;
+  --warn: #b9512a;
+  --warn-bg: #f8e6dd;
+  --shadow: 0 1px 2px rgba(20, 33, 31, .06), 0 6px 20px rgba(20, 33, 31, .06);
+  --scrim: rgba(10, 18, 17, .45);
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Barlow", "Segoe UI", Roboto, -apple-system, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1615; --surface: #16211f; --surface-2: #1b2826; --ink: #e5ebe9; --muted: #93a49f; --line: #2a3a37;
+    --road: #0b1312; --on-road: #eef2ef; --on-road-muted: #8fa7a1; --bar: #6f8d87;
+    --accent: #f1b62c; --accent-ink: #1b1505;
+    --good: #5cc68b; --good-bg: #173326; --warn: #f0895c; --warn-bg: #3a2219;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); --scrim: rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1615; --surface: #16211f; --surface-2: #1b2826; --ink: #e5ebe9; --muted: #93a49f; --line: #2a3a37;
+  --road: #0b1312; --on-road: #eef2ef; --on-road-muted: #8fa7a1; --bar: #6f8d87;
+  --accent: #f1b62c; --accent-ink: #1b1505;
+  --good: #5cc68b; --good-bg: #173326; --warn: #f0895c; --warn-bg: #3a2219;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); --scrim: rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--road); }
+.num { font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Cabeçalho */
+.top { background: var(--road); color: var(--on-road); position: relative; overflow: hidden; }
+.top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 28px, transparent 28px 48px);
+  opacity: .9;
+}
+.top .wrap { padding-block: 18px 22px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.brand h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+.brand p { margin: 4px 0 0; color: var(--on-road-muted); font-size: .9rem; }
+.sync {
+  display: inline-flex; align-items: center; gap: 8px; font-size: .84rem; color: var(--on-road);
+  min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--on-road-muted); background: transparent;
+  max-width: 100%; text-align: left;
+}
+.sync:hover { border-color: var(--on-road); }
+.sync .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--on-road-muted); }
+.sync[data-state="local"] .dot { background: var(--warn); }
+.sync[data-state="online"] .dot { background: var(--good); }
+.sync[data-state="connecting"] .dot { background: var(--accent); }
+
+/* Filtro de mês */
+.months { display: flex; gap: 8px; overflow-x: auto; padding-block: 16px 4px; scrollbar-width: none; }
+.months::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-weight: 500; font-size: .92rem;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Painel de números */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-block: 12px; }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 14px 12px; min-width: 0; }
+.stat .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.stat .val { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.1; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .val small { font-size: 1rem; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.stat .sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+.stat.hero { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.stat.hero .lbl, .stat.hero .sub, .stat.hero .val small { color: var(--accent-ink); opacity: .75; }
+
+/* Corpo */
+.main { display: grid; gap: 18px; padding-block: 8px 120px; }
+@media (min-width: 900px) { .main { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } .side { position: sticky; top: 16px; } }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 10px; }
+.sec-h h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+.link-btn { background: none; border: 0; color: var(--muted); font-weight: 600; font-size: .88rem; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Lista de viagens */
+.trips { display: grid; gap: 10px; }
+@media (min-width: 600px) and (max-width: 899px) { .trips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.trip {
+  display: grid; gap: 10px; text-align: left; width: 100%;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px;
+  transition: border-color .15s, transform .15s;
+}
+.trip:hover { border-color: var(--muted); }
+.trip:active { transform: scale(.99); }
+.trip-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.route { font-weight: 600; font-size: 1.02rem; min-width: 0; overflow-wrap: anywhere; }
+.route .arrow { color: var(--muted); margin: 0 4px; }
+.date { font-size: .82rem; color: var(--muted); margin-top: 1px; }
+.price { font-family: var(--display); font-weight: 600; font-size: 1.35rem; white-space: nowrap; }
+.trip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: .88rem; color: var(--muted); }
+.trip-row b { color: var(--ink); font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: .82rem; background: var(--surface-2); color: var(--ink); }
+.pill.good { background: var(--good-bg); color: var(--good); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.fuel-tag { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 28px 20px; text-align: center; color: var(--muted); }
+.empty h3 { font-family: var(--display); font-size: 1.4rem; color: var(--ink); margin: 0 0 6px; font-weight: 600; }
+.empty p { margin: 0 auto 16px; max-width: 42ch; }
+
+/* Coluna lateral */
+.side { display: grid; gap: 18px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.panel h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 2px; }
+.panel .hint { font-size: .85rem; color: var(--muted); margin: 0 0 12px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .bar { fill: var(--bar); }
+.chart .bar.last { fill: var(--accent); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .avg { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart text { fill: var(--muted); font-family: var(--body); font-size: 11px; }
+.chart text.v { fill: var(--ink); font-weight: 600; }
+
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.verdict { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--surface-2); font-size: .92rem; }
+.verdict b { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; text-transform: uppercase; }
+
+/* Botões */
+.btn {
+  min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent;
+  font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.danger { background: transparent; border-color: var(--warn); color: var(--warn); }
+.btn.danger.armed { background: var(--warn); color: var(--surface); }
+.fab {
+  position: fixed; z-index: 20;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  min-height: 56px; padding: 0 22px 0 18px; border-radius: 999px; border: 0;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1.02rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,.22); display: inline-flex; align-items: center; gap: 8px;
+}
+.fab svg { width: 22px; height: 22px; }
+
+/* Formulário (folha inferior no celular, janela no tablet) */
+.sheet-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--surface); width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow-y: auto;
+  border-radius: 20px 20px 0 0; -webkit-overflow-scrolling: touch;
+  padding-block: 8px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
+  animation: up .22s ease-out;
+}
+@media (min-width: 700px) { .sheet-scrim { align-items: center; padding: 24px; } .sheet { border-radius: 20px; padding-block: 8px 20px; } }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .trip { transition: none; } }
+.grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 10px; }
+.sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sheet-h h2 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; margin: 0; }
+.x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); font-size: 1.3rem; line-height: 1; }
+form .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+form .full { grid-column: 1 / -1; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field label { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2); font-size: 16px; /* 16px evita o zoom automático no iPhone */
+  -webkit-appearance: none; appearance: none;
+}
+.field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+.field textarea { min-height: 70px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.field .odo { font-family: var(--display); font-size: 1.25rem; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.field.err input { border-color: var(--warn); }
+.errmsg { color: var(--warn); font-size: .82rem; font-weight: 500; }
+.preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; padding: 12px; border-radius: 12px; background: var(--road); color: var(--on-road); }
+.preview div { min-width: 0; }
+.preview span { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--on-road-muted); }
+.preview b { font-family: var(--display); font-size: 1.35rem; font-weight: 600; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.actions .btn.primary { flex: 1 1 180px; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 40;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 500; font-size: .92rem;
+  max-width: calc(100% - 32px); box-shadow: var(--shadow);
+}
+.note { font-size: .85rem; color: var(--muted); padding-block: 4px; }
+.backup-act { display: flex; flex-wrap: wrap; gap: 10px; }
+.backup-act .btn { flex: 1 1 140px; }
+.install {
+  margin-top: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--accent);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; font-size: .95rem;
+}
+.install-txt { min-width: 0; flex: 1 1 260px; }
+.install-txt b { font-weight: 600; }
+.install-act { display: flex; align-items: center; gap: 14px; }
+.ios-share { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+
+/* Abas */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+@media (min-width: 600px) { .tabs { display: inline-grid; grid-template-columns: auto auto; } }
+.tab { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-family: var(--display); font-weight: 600; font-size: 1rem; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+@media (min-width: 600px) { .tab { padding: 0 20px; font-size: 1.08rem; } }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.tab .count { font-family: var(--body); font-size: .78rem; font-weight: 600; letter-spacing: 0; margin-left: 6px; opacity: .7; }
+
+/* Filtro por centro de custo */
+.cc-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; }
+.cc-filter label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.cc-filter select { flex: 1 1 220px; max-width: 420px; }
+.select {
+  min-height: 44px; padding: 8px 34px 8px 12px; border-radius: 10px; border: 1px solid var(--line); background-color: var(--surface); font-size: 16px;
+  -webkit-appearance: none; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.cc-line { font-size: .8rem; font-weight: 600; color: var(--ink); margin-top: 3px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cc-line .cc-code { flex: none; font-size: .76rem; padding: 0 6px; }
+.cc-line span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Centros de custo */
+.view-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 18px 0 12px; }
+.view-h h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+.view-h p { margin: 0; font-size: .88rem; color: var(--muted); }
+.ccs { display: grid; gap: 12px; padding-bottom: 120px; }
+@media (min-width: 600px) { .ccs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .ccs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cc.off { opacity: .72; }
+.cc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+.cc-code { font-family: var(--display); font-weight: 600; font-size: .95rem; letter-spacing: .06em; padding: 1px 8px; border-radius: 6px; background: var(--road); color: var(--on-road); }
+.cc-name { font-weight: 600; font-size: 1.08rem; margin: 0; overflow-wrap: anywhere; }
+.cc-meta { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.cc-total { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.1; }
+.share { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.share span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.cc-nums { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .88rem; color: var(--muted); }
+.cc-nums b { color: var(--ink); font-weight: 600; }
+.cc-act { display: flex; gap: 8px; margin-top: 4px; }
+.cc-act .btn { flex: 1; min-height: 42px; font-size: .92rem; padding: 0 12px; }
+.field-hint { font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Controle de Viagens</h1>
+      <p>Quilometragem, consumo e gastos com combustível</p>
+    </div>
+    <button class="sync" type="button" id="sync" data-state="local" aria-label="Conta e sincronização"><span class="dot"></span><span id="syncText">Salvo neste aparelho</span></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="install" id="loginBox" hidden>
+    <div class="install-txt"><b>Entre com sua conta Google</b> para guardar as viagens e as obras na nuvem e ver os mesmos dados no celular, no iPad e no tablet.</div>
+    <div class="install-act">
+      <button class="btn primary" type="button" id="loginBoxBtn">Entrar com Google</button>
+      <button class="link-btn" type="button" id="loginBoxClose">Agora não</button>
+    </div>
+  </div>
+  <div class="install" id="install" hidden>
+    <div class="install-txt" id="installTxt"></div>
+    <div class="install-act">
+      <button class="btn primary" type="button" id="installBtn" hidden>Instalar app</button>
+      <button class="link-btn" type="button" id="installClose">Agora não</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" type="button" id="tabViagens" aria-controls="viewViagens">Viagens<span class="count" id="countViagens"></span></button>
+    <button class="tab" role="tab" type="button" id="tabCentros" aria-controls="viewCentros">Centros de custo<span class="count" id="countCentros"></span></button>
+  </div>
+  <nav class="months" id="months" aria-label="Filtrar por mês"></nav>
+
+  <div id="viewCentros" role="tabpanel" aria-labelledby="tabCentros" hidden>
+    <div class="view-h">
+      <h2>Gastos por obra</h2>
+      <p id="ccPeriod"></p>
+    </div>
+    <div class="ccs" id="ccs"></div>
+  </div>
+
+  <div id="viewViagens" role="tabpanel" aria-labelledby="tabViagens">
+  <div class="cc-filter" id="ccFilterWrap" hidden>
+    <label for="ccFilter">Centro de custo</label>
+    <select class="select" id="ccFilter"></select>
+  </div>
+  <section class="stats" id="stats" aria-label="Resumo"></section>
+  <p class="note" id="note" hidden></p>
+
+  <div class="main">
+    <section>
+      <div class="sec-h">
+        <h2>Viagens</h2>
+        <button class="link-btn" id="exportBtn" type="button" hidden>Exportar planilha (CSV)</button>
+      </div>
+      <div class="trips" id="trips"></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel chart">
+        <h3>Consumo por viagem</h3>
+        <p class="hint">Km por litro nas últimas viagens. A linha tracejada é a média do período.</p>
+        <div id="chart"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Etanol ou gasolina?</h3>
+        <p class="hint">Regra prática: o etanol compensa quando custa até 70% do preço da gasolina.</p>
+        <div class="calc">
+          <div class="field"><label for="cEt">Etanol (R$/L)</label><input id="cEt" class="num" inputmode="decimal" placeholder="4,19"></div>
+          <div class="field"><label for="cGa">Gasolina (R$/L)</label><input id="cGa" class="num" inputmode="decimal" placeholder="6,29"></div>
+        </div>
+        <div class="verdict" id="verdict">Digite os dois preços do posto para comparar.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Backup</h3>
+        <p class="hint" id="backupHint">As viagens e os centros de custo ficam guardados só neste aparelho. Salve um backup de vez em quando e use “Restaurar” para levar os dados a outro celular ou tablet.</p>
+        <div class="backup-act">
+          <button class="btn primary" type="button" id="backupBtn">Salvar backup</button>
+          <button class="btn ghost" type="button" id="restoreBtn">Restaurar</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint" id="backupInfo" style="margin:10px 0 0"></p>
+      </div>
+    </aside>
+  </div>
+  </div>
+</div>
+
+<button class="fab" id="fab" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  <span id="fabTxt">Nova viagem</span>
+</button>
+
+<div class="sheet-scrim" id="scrimCC" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ccTitle">
+    <div class="grabber"></div>
+    <div class="sheet-h">
+      <h2 id="ccTitle">Novo centro de custo</h2>
+      <button class="x" type="button" id="ccClose" aria-label="Fechar">×</button>
+    </div>
+    <form id="formCC" novalidate>
+      <div class="grid">
+        <div class="field" id="wccCod"><label for="fccCod">Código</label><input id="fccCod" class="odo" placeholder="CC-1042" autocomplete="off" autocapitalize="characters"></div>
+        <div class="field"><label for="fccStatus">Situação</label>
+          <select id="fccStatus"><option value="ativa">Em andamento</option><option value="encerrada">Encerrada</option></select>
+        </div>
+        <div class="field full" id="wccNome"><label for="fccNome">Nome da obra</label><input id="fccNome" placeholder="Residencial Boa Viagem" autocomplete="off" autocapitalize="words"></div>
+        <div class="field"><label for="fccLocal">Cidade / endereço</label><input id="fccLocal" placeholder="Recife – PE" autocomplete="off" autocapitalize="words"></div>
+        <div class="field"><label for="fccResp">Responsável</label><input id="fccResp" placeholder="Eng. responsável" autocomplete="off" autocapitalize="words"></div>
+      </div>
+      <div class="errmsg" id="ccErr" role="alert"></div>
+      <div class="actions">
+        <button class="btn primary" type="submit" id="ccSave">Salvar centro de custo</button>
+        <button class="btn danger" type="button" id="ccDel" hidden>Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet-scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grabber"></div>
+    <div class="sheet-h">
+      <h2 id="sheetTitle">Nova viagem</h2>
+      <button class="x" type="button" id="closeBtn" aria-label="Fechar">×</button>
+    </div>
+    <form id="form" novalidate>
+      <div class="grid">
+        <div class="field full"><label for="fData">Data</label><input id="fData" type="date" required></div>
+        <div class="field full"><label for="fCC">Centro de custo (obra)</label><select id="fCC"></select><span class="field-hint" id="fCCHint" hidden>Cadastre as obras na aba Centros de custo para separar os gastos por obra.</span></div>
+        <div class="field"><label for="fOrig">Saída</label><input id="fOrig" placeholder="Recife" autocomplete="off" autocapitalize="words"></div>
+        <div class="field"><label for="fDest">Destino</label><input id="fDest" placeholder="Caruaru" autocomplete="off" autocapitalize="words"></div>
+        <div class="field" id="wIni"><label for="fIni">Km inicial</label><input id="fIni" class="odo" inputmode="numeric" placeholder="45230"></div>
+        <div class="field" id="wFim"><label for="fFim">Km final</label><input id="fFim" class="odo" inputmode="numeric" placeholder="45442"></div>
+        <div class="field" id="wLit"><label for="fLit">Litros abastecidos</label><input id="fLit" class="num" inputmode="decimal" placeholder="18,5"></div>
+        <div class="field" id="wPre"><label for="fPre">Preço por litro (R$)</label><input id="fPre" class="num" inputmode="decimal" placeholder="6,29"></div>
+        <div class="field"><label for="fComb">Combustível</label>
+          <select id="fComb">
+            <option>Gasolina comum</option>
+            <option>Gasolina aditivada</option>
+            <option>Etanol</option>
+            <option>Diesel S10</option>
+            <option>Diesel S500</option>
+          </select>
+        </div>
+        <div class="field"><label for="fOut">Pedágio e outros (R$)</label><input id="fOut" class="num" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field full"><label for="fObs">Observação</label><textarea id="fObs" placeholder="Posto, motivo da viagem, motorista…"></textarea></div>
+      </div>
+      <div class="errmsg" id="formErr" role="alert"></div>
+      <div class="preview" aria-live="polite">
+        <div><span>Distância</span><b class="num" id="pDist">—</b></div>
+        <div><span>Consumo</span><b class="num" id="pKml">—</b></div>
+        <div><span>Combustível</span><b class="num" id="pTot">—</b></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="submit" id="saveBtn">Salvar viagem</button>
+        <button class="btn danger" type="button" id="delBtn" hidden>Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet-scrim" id="scrimConta" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="contaTitle">
+    <div class="grabber"></div>
+    <div class="sheet-h">
+      <h2 id="contaTitle">Sua conta</h2>
+      <button class="x" type="button" id="contaClose" aria-label="Fechar">×</button>
+    </div>
+    <div class="conta-corpo">
+      <p id="contaTxt"></p>
+      <p class="hint" id="contaSub"></p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="contaEntrar" hidden>Entrar com Google</button>
+        <button class="btn ghost" type="button" id="contaSair" hidden>Sair desta conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  const LS_KEY = 'controle-viagens-v1';
+  const CC_KEY = 'controle-viagens-centros-v1';
+  const TAB_KEY = 'controle-viagens-aba';
+  const CONTA_KEY = 'controle-viagens-conta';
+  const state = { trips: [], centros: [], month: 'all', cc: 'all', tab: 'viagens', editing: null, editingCC: null, loading: true, readOnly: false, conta: null };
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- formatação pt-BR ----------
+  const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmt = (n, d = 1) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+  const fmtInt = (n) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(n);
+  const monthName = (key) => {
+    const [y, m] = key.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').replace(' de ', ' ').replace(/^./, c => c.toUpperCase());
+  };
+  const dateLabel = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  };
+  const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+  // aceita "6,29", "6.29" e "1.234,50"
+  function parseDec(s) {
+    s = String(s || '').trim().replace(/\s|R\$/g, '');
+    if (!s) return NaN;
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    return Number(s);
+  }
+  // hodômetro: ponto é separador de milhar
+  function parseKm(s) {
+    s = String(s || '').trim().replace(/\s|\./g, '').replace(',', '.');
+    return s ? Number(s) : NaN;
+  }
+  const decStr = (n, d = 2) => (n == null || isNaN(n)) ? '' : fmt(n, d).replace(/\./g, '');
+
+  // ---------- cálculos ----------
+  function calc(t) {
+    const dist = t.kmFim - t.kmIni;
+    const comb = t.litros * t.preco;
+    const outros = t.outros || 0;
+    return { dist, comb, outros, total: comb + outros, kml: t.litros > 0 && dist > 0 ? dist / t.litros : null };
+  }
+  function summary(list) {
+    let dist = 0, litros = 0, comb = 0, outros = 0;
+    list.forEach(t => { const c = calc(t); dist += c.dist; litros += t.litros; comb += c.comb; outros += c.outros; });
+    return {
+      n: list.length, dist, litros, comb, outros,
+      kml: litros > 0 ? dist / litros : null,
+      custoKm: dist > 0 ? (comb + outros) / dist : null,
+      precoMedio: litros > 0 ? comb / litros : null
+    };
+  }
+  const sorted = () => state.trips.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.criado || 0) - (a.criado || 0));
+  const inMonth = (t) => state.month === 'all' || (t.data || '').slice(0, 7) === state.month;
+  const inCC = (t) => state.cc === 'all' || (state.cc === 'none' ? !ccById(t.centro) : t.centro === state.cc);
+  const byMonth = () => sorted().filter(inMonth);
+  const filtered = () => byMonth().filter(inCC);
+
+  // ---------- centros de custo ----------
+  const ccById = (id) => id ? state.centros.find(c => c.id === id) || null : null;
+  const ccLabel = (c) => (c.codigo ? c.codigo + ' · ' : '') + c.nome;
+  const ccSorted = () => state.centros.slice().sort((a, b) =>
+    (a.status === 'encerrada') - (b.status === 'encerrada') || (a.codigo || a.nome).localeCompare(b.codigo || b.nome, 'pt-BR', { numeric: true }));
+
+  // ---------- armazenamento ----------
+  function lsRead(key) { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function lsPut(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { toast('Não foi possível salvar neste navegador.'); } }
+  const lsWrite = () => lsPut(LS_KEY, state.trips);
+  const ccWrite = () => lsPut(CC_KEY, state.centros);
+
+  function upsert(list, item) { const i = list.findIndex(x => x.id === item.id); if (i >= 0) list[i] = item; else list.push(item); }
+  // Com a conta conectada, grava na nuvem (que também guarda no aparelho); sem conta, só no aparelho.
+  const naNuvem = () => !!(nuvem && state.conta);
+  const store = {
+    async save(t) { upsert(state.trips, t); if (naNuvem()) nuvem.salvar('viagens', t); else lsWrite(); render(); },
+    async remove(id) { state.trips = state.trips.filter(x => x.id !== id); if (naNuvem()) nuvem.remover('viagens', id); else lsWrite(); render(); },
+    async saveCC(c) { upsert(state.centros, c); if (naNuvem()) nuvem.salvar('centros', c); else ccWrite(); render(); },
+    async removeCC(id) { state.centros = state.centros.filter(x => x.id !== id); if (naNuvem()) nuvem.remover('centros', id); else ccWrite(); render(); }
+  };
+  const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const viagemValida = (t) => t && t.id && t.data && isFinite(t.kmIni) && isFinite(t.kmFim) && isFinite(t.litros) && isFinite(t.preco);
+  const centroValido = (c) => c && c.id && c.nome;
+  function mesclar(atual, novos) {
+    const byId = new Map(atual.map(x => [x.id, x]));
+    let n = 0;
+    novos.forEach(x => { if (!byId.has(x.id)) n++; byId.set(x.id, x); });
+    return [[...byId.values()], n];
+  }
+
+  function modoLocal() { state.trips = lsRead(LS_KEY); state.centros = lsRead(CC_KEY); state.loading = false; }
+
+  function init() {
+    importarDoEnderecoAntigo();
+    let contaSalva = null;
+    try {
+      contaSalva = localStorage.getItem(CONTA_KEY);
+      if (localStorage.getItem(TAB_KEY) === 'centros') state.tab = 'centros';
+    } catch (e) {}
+    if (contaSalva) {
+      // aparelho já conectado: espera os dados da conta em vez de mostrar a lista vazia
+      setTimeout(() => {
+        if (!state.loading) return;
+        modoLocal(); render();
+        note('Não foi possível abrir sua conta agora. Mostrando só o que está guardado neste aparelho.');
+      }, 8000);
+    } else modoLocal();
+    render();
+    // pede ao navegador para não apagar os dados quando faltar espaço
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    setupInstall();
+    carregarNuvem();
+  }
+
+  // ---------- conta e nuvem (Firebase) ----------
+  let nuvem = null;
+  const recebido = { viagens: false, centros: false };
+  const syncMeta = { viagens: {}, centros: {} };
+  let loginBoxFechado = false;
+  let contaConhecida = false;   // já sabemos se há alguém conectado neste aparelho
+
+  function carregarNuvem() {
+    if (location.protocol === 'file:') { renderConta(); return; }
+    import('./nuvem.js').then((m) => {
+      nuvem = m.iniciar({ conta: aoMudarConta, dados: aoReceberDados, erro: (msg) => toast(msg) });
+      renderConta();
+    }).catch(() => {
+      if (state.loading) { modoLocal(); render(); }
+      renderConta();
+    });
+  }
+
+  function aoMudarConta(conta) {
+    state.conta = conta;
+    contaConhecida = true;
+    recebido.viagens = recebido.centros = false;
+    syncMeta.viagens = {}; syncMeta.centros = {};
+    try { if (conta) localStorage.setItem(CONTA_KEY, conta.email || 'sim'); else localStorage.removeItem(CONTA_KEY); } catch (e) {}
+    if (conta) { state.loading = true; enviarDadosDoAparelho(); fecharConta(); }
+    else modoLocal();
+    render();
+  }
+
+  function aoReceberDados(colecao, itens, meta) {
+    if (colecao === 'viagens') state.trips = itens; else state.centros = itens;
+    recebido[colecao] = true;
+    syncMeta[colecao] = meta;
+    if (recebido.viagens && recebido.centros && state.loading) { state.loading = false; note(''); }
+    render();
+  }
+
+  // Ao entrar, leva para a conta o que estava guardado só neste aparelho.
+  // Os dados locais só são apagados depois que o servidor confirma o recebimento.
+  function enviarDadosDoAparelho() {
+    const viagens = lsRead(LS_KEY).filter(viagemValida), centros = lsRead(CC_KEY).filter(centroValido);
+    if (!viagens.length && !centros.length) return;
+    Promise.all([nuvem.enviarVarios('centros', centros), nuvem.enviarVarios('viagens', viagens)])
+      .then(() => {
+        try { localStorage.removeItem(LS_KEY); localStorage.removeItem(CC_KEY); } catch (e) {}
+        const partes = [];
+        if (viagens.length) partes.push(viagens.length + (viagens.length === 1 ? ' viagem' : ' viagens'));
+        if (centros.length) partes.push(centros.length + (centros.length === 1 ? ' centro de custo' : ' centros de custo'));
+        toast(partes.join(' e ') + ' deste aparelho foram para a sua conta');
+      })
+      .catch(() => toast('Não foi possível levar os dados deste aparelho para a conta. Saia e entre de novo para tentar outra vez.'));
+  }
+
+  function statusNuvem() {
+    if (nuvem && !contaConhecida) return { s: 'connecting', t: 'Conectando…' };
+    if (!state.conta) return { s: 'local', t: nuvem ? 'Só neste aparelho · Entrar' : 'Salvo neste aparelho' };
+    const pend = syncMeta.viagens.pendente || syncMeta.centros.pendente;
+    if (!navigator.onLine) return { s: 'connecting', t: pend ? 'Sem internet · envia quando voltar' : 'Sem internet' };
+    if (pend) return { s: 'connecting', t: 'Sincronizando…' };
+    return { s: 'online', t: 'Sincronizado' };
+  }
+
+  function renderConta() {
+    const st = statusNuvem();
+    $('sync').dataset.state = st.s;
+    $('syncText').textContent = st.t;
+    $('loginBox').hidden = !nuvem || !contaConhecida || !!state.conta || loginBoxFechado;
+    const c = state.conta;
+    $('contaEntrar').hidden = !!c || !nuvem;
+    $('contaSair').hidden = !c;
+    if (c) {
+      $('contaTxt').innerHTML = 'Conectado como <b>' + esc(c.email || c.nome || 'sua conta Google') + '</b>.';
+      $('contaSub').textContent = st.s === 'online'
+        ? 'Tudo sincronizado. As viagens e as obras aparecem iguais em qualquer aparelho em que você entrar com esta conta.'
+        : 'Sem internet agora. O app continua funcionando e envia as alterações quando a conexão voltar.';
+    } else if (nuvem) {
+      $('contaTxt').textContent = 'Entre com sua conta Google para guardar as viagens e as obras na nuvem e ver os mesmos dados no celular, no iPad e no tablet.';
+      $('contaSub').textContent = 'O que já está neste aparelho vai junto para a sua conta.';
+    } else {
+      $('contaTxt').textContent = 'Os dados estão guardados só neste aparelho.';
+      $('contaSub').textContent = 'Não foi possível conectar à nuvem agora. Conecte-se à internet e abra o app de novo para entrar na sua conta.';
+    }
+  }
+
+  function abrirConta() { renderConta(); openSheet('scrimConta'); }
+  function fecharConta() { closeSheet('scrimConta'); }
+  const entrar = () => { if (nuvem) nuvem.entrar(); };
+  $('sync').onclick = abrirConta;
+  $('contaClose').onclick = fecharConta;
+  $('scrimConta').addEventListener('click', (e) => { if (e.target === $('scrimConta')) fecharConta(); });
+  $('contaEntrar').onclick = entrar;
+  $('loginBoxBtn').onclick = entrar;
+  $('loginBoxClose').onclick = () => { loginBoxFechado = true; renderConta(); };
+  $('contaSair').onclick = async () => {
+    try { await nuvem.sair(); fecharConta(); toast('Você saiu da conta. Seus dados continuam guardados nela.'); }
+    catch (e) { toast('Não foi possível sair agora.'); }
+  };
+  window.addEventListener('online', renderConta);
+  window.addEventListener('offline', renderConta);
+
+  // Dados trazidos do endereço antigo do app (GitHub Pages) pelo link "#importar=...".
+  function importarDoEnderecoAntigo() {
+    if (!location.hash.startsWith('#importar=')) return;
+    let data = null;
+    try { data = JSON.parse(decodeURIComponent(location.hash.slice('#importar='.length))); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!data) { toast('Não foi possível ler os dados do endereço antigo. Use Salvar backup e Restaurar.'); return; }
+    const [viagens, nv] = mesclar(lsRead(LS_KEY), (data.viagens || []).filter(viagemValida));
+    const [centros, nc] = mesclar(lsRead(CC_KEY), (data.centros || []).filter(centroValido));
+    lsPut(LS_KEY, viagens); lsPut(CC_KEY, centros);
+    if (nv || nc) toast('Dados do endereço antigo trazidos para cá. Entre com o Google para guardá-los na sua conta.');
+  }
+
+  // Salva um arquivo: no celular abre o menu "Compartilhar" (Arquivos, WhatsApp, Drive...); no computador baixa.
+  async function saveFile(name, text, type) {
+    const blob = new Blob([text], { type });
+    try {
+      const file = new File([blob], name, { type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return true;
+  }
+  const exporter = (name, data) => saveFile(name, '﻿' + data, 'text/csv');
+  $('exportBtn').hidden = false;
+
+  // ---------- backup ----------
+  const BK_KEY = 'controle-viagens-ultimo-backup';
+  function renderBackupInfo() {
+    let last = null;
+    try { last = localStorage.getItem(BK_KEY); } catch (e) {}
+    const n = state.trips.length, m = state.centros.length;
+    const onde = naNuvem() ? ' na sua conta. ' : ' neste aparelho. ';
+    $('backupHint').textContent = naNuvem()
+      ? 'Seus dados estão guardados na sua conta Google. O backup em arquivo é uma cópia extra, para guardar onde quiser.'
+      : 'As viagens e os centros de custo ficam guardados só neste aparelho. Salve um backup de vez em quando ou entre com sua conta Google para sincronizar.';
+    $('backupInfo').textContent = (n === 1 ? '1 viagem' : n + ' viagens') + ' e ' + (m === 1 ? '1 centro de custo' : m + ' centros de custo') + onde +
+      (last ? 'Último backup: ' + new Date(Number(last)).toLocaleDateString('pt-BR') + '.' : 'Nenhum backup feito ainda.');
+  }
+  $('backupBtn').addEventListener('click', async () => {
+    if (!state.trips.length && !state.centros.length) { toast('Ainda não há dados para salvar.'); return; }
+    const payload = JSON.stringify({ app: 'controle-de-viagens', versao: 2, gerado: new Date().toISOString(), centros: state.centros, viagens: state.trips }, null, 1);
+    const ok = await saveFile('backup-viagens-' + todayISO() + '.json', payload, 'application/json');
+    if (ok) { try { localStorage.setItem(BK_KEY, String(Date.now())); } catch (e) {} renderBackupInfo(); }
+  });
+  $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+  $('restoreFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = Array.isArray(data) ? data : (Array.isArray(data.viagens) ? data.viagens : []);
+      const ccList = Array.isArray(data.centros) ? data.centros : [];
+      const ok = list.filter(viagemValida);
+      const okCC = ccList.filter(centroValido);
+      if (!ok.length && !okCC.length) throw new Error('vazio');
+      let novas, novosCC;
+      [state.trips, novas] = mesclar(state.trips, ok);
+      [state.centros, novosCC] = mesclar(state.centros, okCC);
+      if (naNuvem()) {
+        Promise.all([nuvem.enviarVarios('centros', okCC), nuvem.enviarVarios('viagens', ok)])
+          .catch(() => toast('Não foi possível enviar o backup para a conta.'));
+      } else { lsWrite(); ccWrite(); }
+      render();
+      const partes = [];
+      if (novas) partes.push(novas + (novas === 1 ? ' viagem' : ' viagens'));
+      if (novosCC) partes.push(novosCC + (novosCC === 1 ? ' centro de custo' : ' centros de custo'));
+      toast(partes.length ? 'Restaurado: ' + partes.join(' e ') : 'Backup já estava todo neste aparelho');
+    } catch (err) {
+      toast('Esse arquivo não é um backup do Controle de Viagens.');
+    }
+  });
+
+  // ---------- instalar na tela inicial ----------
+  function setupInstall() {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    let dismissed = false;
+    try { dismissed = localStorage.getItem('controle-viagens-instalar') === 'nao'; } catch (e) {}
+    if (standalone || dismissed) return;
+    const box = $('install'), txt = $('installTxt');
+    $('installClose').onclick = () => { box.hidden = true; try { localStorage.setItem('controle-viagens-instalar', 'nao'); } catch (e) {} };
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      const share = '<svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartilhar"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+      txt.innerHTML = /CriOS|FxiOS|EdgiOS/.test(ua)
+        ? '<b>Instale no iPhone/iPad:</b> toque em ' + share + ' Compartilhar e depois em <b>Adicionar à Tela de Início</b>.'
+        : '<b>Instale no iPhone/iPad:</b> no Safari, toque em ' + share + ' Compartilhar e depois em <b>Adicionar à Tela de Início</b>.';
+      box.hidden = false;
+      return;
+    }
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      txt.innerHTML = '<b>Instale o app</b> para abrir pela tela inicial, mesmo sem internet.';
+      $('installBtn').hidden = false;
+      $('installBtn').onclick = async () => { ev.prompt(); try { await ev.userChoice; } catch (e) {} box.hidden = true; };
+      box.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => { box.hidden = true; });
+    if (/Android/.test(ua)) {
+      setTimeout(() => {
+        if (!box.hidden) return;
+        txt.innerHTML = '<b>Instale no Android:</b> toque no menu ⋮ do Chrome e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+        box.hidden = false;
+      }, 3500);
+    }
+  }
+
+  function note(msg) { $('note').textContent = msg; $('note').hidden = !msg; }
+
+  let toastT;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  // ---------- renderização ----------
+  function render() {
+    renderTabs(); renderMonths(); renderCCFilter(); renderStats(); renderTrips(); renderChart(); renderCentros(); renderBackupInfo(); renderConta();
+  }
+
+  function renderTabs() {
+    const v = state.tab === 'viagens';
+    $('tabViagens').setAttribute('aria-selected', String(v));
+    $('tabCentros').setAttribute('aria-selected', String(!v));
+    $('viewViagens').hidden = !v;
+    $('viewCentros').hidden = v;
+    $('countViagens').textContent = state.trips.length || '';
+    $('countCentros').textContent = state.centros.length || '';
+    $('fabTxt').textContent = v ? 'Nova viagem' : 'Novo centro';
+    $('fab').setAttribute('aria-label', v ? 'Registrar nova viagem' : 'Cadastrar novo centro de custo');
+  }
+  function setTab(tab) {
+    state.tab = tab;
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+    render();
+    window.scrollTo({ top: 0 });
+  }
+  $('tabViagens').onclick = () => setTab('viagens');
+  $('tabCentros').onclick = () => setTab('centros');
+
+  function renderCCFilter() {
+    const wrap = $('ccFilterWrap'), sel = $('ccFilter');
+    const semCentro = state.trips.some(t => !ccById(t.centro));
+    if (state.cc !== 'all' && state.cc !== 'none' && !ccById(state.cc)) state.cc = 'all';
+    if (state.cc === 'none' && !semCentro) state.cc = 'all';
+    wrap.hidden = state.centros.length === 0;
+    let html = '<option value="all">Todas as obras</option>';
+    ccSorted().forEach(c => { html += `<option value="${esc(c.id)}">${esc(ccLabel(c))}${c.status === 'encerrada' ? ' (encerrada)' : ''}</option>`; });
+    if (semCentro) html += '<option value="none">Sem centro de custo</option>';
+    sel.innerHTML = html;
+    sel.value = state.cc;
+  }
+  $('ccFilter').addEventListener('change', (e) => { state.cc = e.target.value; render(); });
+
+  function renderCentros() {
+    const el = $('ccs');
+    $('ccPeriod').textContent = state.month === 'all' ? 'Todo o período' : monthName(state.month);
+    if (state.loading) { el.innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Carregando os centros de custo…</p></div>'; return; }
+    if (!state.centros.length) {
+      el.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>Nenhum centro de custo cadastrado</h3>
+        <p>Cadastre cada obra com o código do centro de custo. Ao registrar uma viagem, escolha a obra, e aqui você vê quanto cada uma gastou com combustível e pedágio.</p>
+        <button class="btn primary" type="button" id="ccEmptyAdd">Cadastrar o primeiro centro</button></div>`;
+      $('ccEmptyAdd').onclick = () => openCC(null);
+      return;
+    }
+    const list = byMonth();
+    const totalPeriodo = list.reduce((s, t) => s + calc(t).total, 0);
+    const grupos = ccSorted().map(c => ({ c, s: summary(list.filter(t => t.centro === c.id)) }));
+    grupos.sort((a, b) => ((a.c.status === 'encerrada') - (b.c.status === 'encerrada')) || (b.s.comb + b.s.outros) - (a.s.comb + a.s.outros));
+    const sem = list.filter(t => !ccById(t.centro));
+    if (sem.length) grupos.push({ c: null, s: summary(sem) });
+    el.innerHTML = '';
+    grupos.forEach(({ c, s }) => {
+      const total = s.comb + s.outros;
+      const pct = totalPeriodo > 0 ? total / totalPeriodo * 100 : 0;
+      const art = document.createElement('article');
+      art.className = 'cc' + (c && c.status === 'encerrada' ? ' off' : '');
+      const meta = c ? [c.local, c.responsavel].filter(Boolean).map(esc).join(' · ') : 'Viagens sem obra escolhida';
+      art.innerHTML = `
+        <div class="cc-head">
+          ${c && c.codigo ? `<span class="cc-code">${esc(c.codigo)}</span>` : '<span></span>'}
+          ${c && c.status === 'encerrada' ? '<span class="pill">Encerrada</span>' : ''}
+        </div>
+        <h3 class="cc-name">${c ? esc(c.nome) : 'Sem centro de custo'}</h3>
+        ${meta ? `<div class="cc-meta">${meta}</div>` : ''}
+        <div class="cc-total num">${fmtBRL.format(total)}</div>
+        <div class="share" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <div class="cc-meta num">${s.n ? fmt(pct, 0) + '% do gasto do período' + (s.outros ? ' · ' + fmtBRL.format(s.outros) + ' em pedágio/outros' : '') : 'Nenhuma viagem no período'}</div>
+        <div class="cc-nums num">
+          <span><b>${s.n}</b> ${s.n === 1 ? 'viagem' : 'viagens'}</span>
+          <span><b>${fmtInt(s.dist)}</b> km</span>
+          ${s.kml ? `<span><b>${fmt(s.kml, 1)}</b> km/L</span>` : ''}
+          ${s.custoKm ? `<span><b>${fmtBRL.format(s.custoKm)}</b>/km</span>` : ''}
+        </div>
+        <div class="cc-act">
+          <button class="btn ghost" type="button" data-ver="${c ? esc(c.id) : 'none'}" ${s.n ? '' : 'disabled'}>Ver viagens</button>
+          ${c ? `<button class="btn ghost" type="button" data-edit="${esc(c.id)}">Editar</button>` : ''}
+        </div>`;
+      el.appendChild(art);
+    });
+    el.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { state.cc = b.dataset.ver; setTab('viagens'); });
+    el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openCC(ccById(b.dataset.edit)));
+  }
+
+  function renderMonths() {
+    const keys = [...new Set(state.trips.map(t => (t.data || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+    if (state.month !== 'all' && !keys.includes(state.month)) state.month = 'all';
+    const el = $('months');
+    el.innerHTML = '';
+    el.hidden = keys.length === 0;
+    [['all', 'Todo o período']].concat(keys.map(k => [k, monthName(k)])).forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = label;
+      b.setAttribute('aria-pressed', String(state.month === k));
+      b.onclick = () => { state.month = k; render(); };
+      el.appendChild(b);
+    });
+  }
+
+  function renderStats() {
+    const s = summary(filtered());
+    const dash = '—';
+    $('stats').innerHTML = `
+      <div class="stat hero"><div class="lbl">Gasto com combustível</div>
+        <div class="val num">${s.n ? fmtBRL.format(s.comb) : dash}</div>
+        <div class="sub">${s.outros ? '+ ' + fmtBRL.format(s.outros) + ' pedágio/outros' : (s.n ? s.n + (s.n === 1 ? ' viagem' : ' viagens') : 'nenhuma viagem')}</div></div>
+      <div class="stat"><div class="lbl">Distância</div>
+        <div class="val num">${s.n ? fmtInt(s.dist) + '<small>km</small>' : dash}</div>
+        <div class="sub">${s.n ? fmt(s.litros, 1) + ' L abastecidos' : '&nbsp;'}</div></div>
+      <div class="stat"><div class="lbl">Consumo médio</div>
+        <div class="val num">${s.kml ? fmt(s.kml, 1) + '<small>km/L</small>' : dash}</div>
+        <div class="sub">${s.kml ? fmt(100 / s.kml, 1) + ' L a cada 100 km' : '&nbsp;'}</div></div>
+      <div class="stat"><div class="lbl">Custo por km</div>
+        <div class="val num">${s.custoKm ? fmtBRL.format(s.custoKm) : dash}</div>
+        <div class="sub">${s.precoMedio ? 'litro médio ' + fmtBRL.format(s.precoMedio) : '&nbsp;'}</div></div>`;
+  }
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function renderTrips() {
+    const el = $('trips');
+    const list = filtered();
+    if (state.loading) { el.innerHTML = '<div class="empty"><p>Carregando suas viagens…</p></div>'; return; }
+    if (!list.length && state.cc !== 'all') {
+      el.innerHTML = '<div class="empty"><h3>Nenhuma viagem nesta obra</h3><p>Não há viagens deste centro de custo no período escolhido.</p></div>';
+      return;
+    }
+    if (!list.length) {
+      el.innerHTML = `<div class="empty"><h3>Nenhuma viagem registrada</h3>
+        <p>Anote o km do painel na saída e na chegada, os litros e o preço do litro. O app calcula a distância, o consumo em km/L e quanto você gastou.</p>
+        <button class="btn primary" type="button" id="emptyAdd">Registrar a primeira viagem</button></div>`;
+      $('emptyAdd').onclick = () => openForm(null);
+      return;
+    }
+    const avg = summary(list).kml;
+    el.innerHTML = '';
+    list.forEach(t => {
+      const c = calc(t);
+      let cls = '';
+      if (c.kml && avg && list.length > 1) cls = c.kml >= avg * 1.03 ? 'good' : (c.kml <= avg * 0.97 ? 'warn' : '');
+      const route = (t.origem || t.destino)
+        ? `${esc(t.origem || '—')}<span class="arrow">→</span>${esc(t.destino || '—')}`
+        : 'Viagem';
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'trip';
+      b.setAttribute('aria-label', 'Editar viagem de ' + dateLabel(t.data));
+      const cc = ccById(t.centro);
+      const ccLine = cc ? `<div class="cc-line">${cc.codigo ? `<span class="cc-code">${esc(cc.codigo)}</span>` : ''}<span>${esc(cc.nome)}</span></div>` : '';
+      b.innerHTML = `
+        <div class="trip-top">
+          <div style="min-width:0"><div class="route">${route}</div><div class="date">${dateLabel(t.data)}</div>${ccLine}</div>
+          <div class="price num">${fmtBRL.format(c.total)}</div>
+        </div>
+        <div class="trip-row num">
+          <span><b>${fmtInt(c.dist)}</b> km</span>
+          <span><b>${fmt(t.litros, 2)}</b> L × ${fmtBRL.format(t.preco)}</span>
+          ${c.outros ? `<span>+ ${fmtBRL.format(c.outros)} outros</span>` : ''}
+        </div>
+        <div class="trip-row">
+          <span class="pill ${cls} num">${c.kml ? fmt(c.kml, 1) + ' km/L' : 'sem consumo'}</span>
+          <span class="fuel-tag">${esc(t.combustivel || '')}</span>
+          ${t.obs ? `<span style="overflow-wrap:anywhere">${esc(t.obs)}</span>` : ''}
+        </div>`;
+      b.onclick = () => openForm(t);
+      el.appendChild(b);
+    });
+  }
+
+  function renderChart() {
+    const el = $('chart');
+    const pts = filtered().filter(t => calc(t).kml).slice(0, 10).reverse();
+    if (pts.length < 2) { el.innerHTML = '<p class="hint" style="margin:0">O gráfico aparece a partir de duas viagens com consumo calculado.</p>'; return; }
+    const W = 360, H = 190, pl = 30, pr = 8, pt = 18, pb = 26;
+    const vals = pts.map(t => calc(t).kml);
+    const avg = summary(filtered()).kml;
+    const max = Math.ceil(Math.max(...vals, avg) / 5) * 5;
+    const y = v => pt + (H - pt - pb) * (1 - v / max);
+    const bw = (W - pl - pr) / pts.length;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Consumo em km por litro das últimas ${pts.length} viagens">`;
+    [0, max / 2, max].forEach(v => {
+      s += `<line class="grid" x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, 0)}</text>`;
+    });
+    pts.forEach((t, i) => {
+      const v = vals[i], x = pl + i * bw + bw * 0.18, w = bw * 0.64;
+      s += `<rect class="bar${i === pts.length - 1 ? ' last' : ''}" x="${x}" y="${y(v)}" width="${w}" height="${y(0) - y(v)}" rx="3"/>`;
+      s += `<text class="v" x="${x + w / 2}" y="${y(v) - 5}" text-anchor="middle">${fmt(v, 1)}</text>`;
+      const [, m, d] = t.data.split('-');
+      s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${d}/${m}</text>`;
+    });
+    s += `<line class="avg" x1="${pl}" x2="${W - pr}" y1="${y(avg)}" y2="${y(avg)}"/>`;
+    s += '</svg>';
+    el.innerHTML = s;
+  }
+
+  // ---------- formulário ----------
+  const F = { data: $('fData'), cc: $('fCC'), orig: $('fOrig'), dest: $('fDest'), ini: $('fIni'), fim: $('fFim'), lit: $('fLit'), pre: $('fPre'), comb: $('fComb'), out: $('fOut'), obs: $('fObs') };
+  let armed = null;
+
+  // obras em andamento + a obra já gravada na viagem (mesmo se encerrada)
+  function fillCCSelect(selected) {
+    let html = '<option value="">Sem centro de custo</option>';
+    ccSorted().filter(c => c.status !== 'encerrada' || c.id === selected).forEach(c => {
+      html += `<option value="${esc(c.id)}">${esc(ccLabel(c))}${c.status === 'encerrada' ? ' (encerrada)' : ''}</option>`;
+    });
+    F.cc.innerHTML = html;
+    F.cc.value = ccById(selected) ? selected : '';
+    $('fCCHint').hidden = state.centros.length > 0;
+  }
+
+  function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheet(id) { $(id).hidden = true; if ($('scrim').hidden && $('scrimCC').hidden && $('scrimConta').hidden) document.body.style.overflow = ''; }
+
+  function openForm(t) {
+    if (state.loading) return;
+    state.editing = t;
+    $('sheetTitle').textContent = t ? 'Editar viagem' : 'Nova viagem';
+    $('saveBtn').textContent = t ? 'Salvar alterações' : 'Salvar viagem';
+    $('delBtn').hidden = !t; disarm();
+    $('formErr').textContent = '';
+    ['wIni', 'wFim', 'wLit', 'wPre'].forEach(id => $(id).classList.remove('err'));
+    const last = sorted()[0];
+    if (t) {
+      F.data.value = t.data; F.orig.value = t.origem || ''; F.dest.value = t.destino || '';
+      F.ini.value = t.kmIni; F.fim.value = t.kmFim; F.lit.value = decStr(t.litros, 2); F.pre.value = decStr(t.preco, 2);
+      F.comb.value = t.combustivel || 'Gasolina comum'; F.out.value = t.outros ? decStr(t.outros, 2) : ''; F.obs.value = t.obs || '';
+    } else {
+      F.data.value = todayISO(); F.orig.value = last ? (last.destino || '') : ''; F.dest.value = '';
+      F.ini.value = last ? last.kmFim : ''; F.fim.value = ''; F.lit.value = '';
+      F.pre.value = last ? decStr(last.preco, 2) : ''; F.comb.value = last ? (last.combustivel || 'Gasolina comum') : 'Gasolina comum';
+      F.out.value = ''; F.obs.value = '';
+    }
+    // nova viagem: usa a obra filtrada na tela ou, se não houver, a da última viagem
+    const ccPadrao = t ? t.centro
+      : (ccById(state.cc) && ccById(state.cc).status !== 'encerrada' ? state.cc
+        : (last && ccById(last.centro) && ccById(last.centro).status !== 'encerrada' ? last.centro : ''));
+    fillCCSelect(ccPadrao);
+    updatePreview();
+    openSheet('scrim');
+    setTimeout(() => (t ? F.data : (F.ini.value ? F.fim : F.ini)).focus({ preventScroll: true }), 60);
+  }
+  function closeForm() { closeSheet('scrim'); state.editing = null; disarm(); }
+
+  function readForm() {
+    return {
+      data: F.data.value, centro: F.cc.value || '', origem: F.orig.value.trim(), destino: F.dest.value.trim(),
+      kmIni: parseKm(F.ini.value), kmFim: parseKm(F.fim.value),
+      litros: parseDec(F.lit.value), preco: parseDec(F.pre.value),
+      combustivel: F.comb.value, outros: parseDec(F.out.value) || 0, obs: F.obs.value.trim()
+    };
+  }
+
+  function updatePreview() {
+    const t = readForm();
+    const dist = t.kmFim - t.kmIni;
+    $('pDist').textContent = dist > 0 ? fmtInt(dist) + ' km' : '—';
+    $('pKml').textContent = dist > 0 && t.litros > 0 ? fmt(dist / t.litros, 1) + ' km/L' : '—';
+    $('pTot').textContent = t.litros > 0 && t.preco > 0 ? fmtBRL.format(t.litros * t.preco) : '—';
+  }
+  Object.values(F).forEach(inp => inp.addEventListener('input', updatePreview));
+
+  function validate(t) {
+    const errs = [];
+    const mark = (id, bad) => $(id).classList.toggle('err', bad);
+    mark('wIni', !(t.kmIni >= 0)); mark('wFim', !(t.kmFim > t.kmIni)); mark('wLit', !(t.litros > 0)); mark('wPre', !(t.preco > 0));
+    if (!t.data) errs.push('Informe a data.');
+    if (!(t.kmIni >= 0) || isNaN(t.kmFim)) errs.push('Preencha o km inicial e o km final do painel.');
+    else if (!(t.kmFim > t.kmIni)) errs.push('O km final precisa ser maior que o km inicial.');
+    if (!(t.litros > 0)) errs.push('Informe quantos litros foram abastecidos.');
+    if (!(t.preco > 0)) errs.push('Informe o preço por litro.');
+    return errs;
+  }
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (state.readOnly) { $('formErr').textContent = 'Você só pode visualizar esta página; peça acesso de edição ao dono.'; return; }
+    const t = readForm();
+    const errs = validate(t);
+    if (errs.length) { $('formErr').textContent = errs[0]; return; }
+    const ed = state.editing;
+    t.id = ed ? ed.id : newId('v');
+    t.criado = ed ? (ed.criado || Date.now()) : Date.now();
+    $('saveBtn').disabled = true;
+    try {
+      await store.save(t);
+      closeForm();
+      toast(ed ? 'Viagem atualizada' : 'Viagem salva');
+    } catch (err) {
+      $('formErr').textContent = writeError(err);
+    } finally { $('saveBtn').disabled = false; }
+  });
+
+  function writeError(err) {
+    const c = err && err.code;
+    if (c === 'invalid_argument') { state.readOnly = true; return 'Você não tem permissão para salvar viagens aqui.'; }
+    if (c === 'quota_exceeded') return 'O espaço de armazenamento acabou. Exclua viagens antigas para liberar espaço.';
+    if (c === 'resource_exhausted') return 'Muitas alterações seguidas. Aguarde alguns segundos e tente de novo.';
+    return 'Não foi possível salvar. Verifique a conexão e tente de novo.';
+  }
+
+  function disarm() { clearTimeout(armed); armed = null; const b = $('delBtn'); b.classList.remove('armed'); b.textContent = 'Excluir'; }
+  $('delBtn').addEventListener('click', async () => {
+    if (!state.editing) return;
+    if (!armed) {
+      const b = $('delBtn'); b.classList.add('armed'); b.textContent = 'Toque de novo para excluir';
+      armed = setTimeout(disarm, 4000); return;
+    }
+    const id = state.editing.id;
+    try { await store.remove(id); closeForm(); toast('Viagem excluída'); }
+    catch (err) { $('formErr').textContent = writeError(err); disarm(); }
+  });
+
+  // ---------- formulário do centro de custo ----------
+  const G = { cod: $('fccCod'), nome: $('fccNome'), local: $('fccLocal'), resp: $('fccResp'), status: $('fccStatus') };
+  let armedCC = null;
+
+  function openCC(c) {
+    state.editingCC = c;
+    $('ccTitle').textContent = c ? 'Editar centro de custo' : 'Novo centro de custo';
+    $('ccSave').textContent = c ? 'Salvar alterações' : 'Salvar centro de custo';
+    $('ccDel').hidden = !c; disarmCC();
+    $('ccErr').textContent = '';
+    ['wccCod', 'wccNome'].forEach(id => $(id).classList.remove('err'));
+    G.cod.value = c ? c.codigo || '' : '';
+    G.nome.value = c ? c.nome : '';
+    G.local.value = c ? c.local || '' : '';
+    G.resp.value = c ? c.responsavel || '' : '';
+    G.status.value = c ? c.status || 'ativa' : 'ativa';
+    openSheet('scrimCC');
+    setTimeout(() => (c ? G.nome : G.cod).focus({ preventScroll: true }), 60);
+  }
+  function closeCC() { closeSheet('scrimCC'); state.editingCC = null; disarmCC(); }
+
+  $('formCC').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ed = state.editingCC;
+    const c = {
+      id: ed ? ed.id : newId('cc'),
+      codigo: G.cod.value.trim().toUpperCase(), nome: G.nome.value.trim(),
+      local: G.local.value.trim(), responsavel: G.resp.value.trim(), status: G.status.value,
+      criado: ed ? (ed.criado || Date.now()) : Date.now()
+    };
+    $('wccNome').classList.toggle('err', !c.nome);
+    if (!c.nome) { $('ccErr').textContent = 'Informe o nome da obra.'; return; }
+    const repetido = c.codigo && state.centros.some(x => x.id !== c.id && (x.codigo || '').toUpperCase() === c.codigo);
+    $('wccCod').classList.toggle('err', !!repetido);
+    if (repetido) { $('ccErr').textContent = 'Já existe um centro de custo com o código ' + c.codigo + '.'; return; }
+    await store.saveCC(c);
+    closeCC();
+    toast(ed ? 'Centro de custo atualizado' : 'Centro de custo cadastrado');
+  });
+
+  function disarmCC() { clearTimeout(armedCC); armedCC = null; const b = $('ccDel'); b.classList.remove('armed'); b.textContent = 'Excluir'; }
+  $('ccDel').addEventListener('click', async () => {
+    const c = state.editingCC;
+    if (!c) return;
+    const usadas = state.trips.filter(t => t.centro === c.id).length;
+    if (usadas) {
+      $('ccErr').textContent = (usadas === 1 ? 'Há 1 viagem' : 'Há ' + usadas + ' viagens') + ' nesta obra, então ela não pode ser excluída. Mude a situação para “Encerrada” para tirá-la da lista de novas viagens.';
+      return;
+    }
+    if (!armedCC) {
+      const b = $('ccDel'); b.classList.add('armed'); b.textContent = 'Toque de novo para excluir';
+      armedCC = setTimeout(disarmCC, 4000); return;
+    }
+    await store.removeCC(c.id); closeCC(); toast('Centro de custo excluído');
+  });
+
+  $('fab').onclick = () => state.tab === 'centros' ? openCC(null) : openForm(null);
+  $('closeBtn').onclick = closeForm;
+  $('ccClose').onclick = closeCC;
+  $('scrim').addEventListener('click', (e) => { if (e.target === $('scrim')) closeForm(); });
+  $('scrimCC').addEventListener('click', (e) => { if (e.target === $('scrimCC')) closeCC(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('scrimConta').hidden) fecharConta(); else if (!$('scrimCC').hidden) closeCC(); else if (!$('scrim').hidden) closeForm();
+  });
+
+  // ---------- exportar CSV ----------
+  $('exportBtn').addEventListener('click', async () => {
+    if (!exporter) return;
+    const list = filtered();
+    if (!list.length) { toast('Não há viagens para exportar.'); return; }
+    const n = (v, d) => decStr(v, d);
+    const q = (s) => '"' + String(s || '').replace(/"/g, '""') + '"';
+    const rows = [['Data', 'Centro de custo', 'Obra', 'Saída', 'Destino', 'Km inicial', 'Km final', 'Distância (km)', 'Litros', 'Preço/L (R$)', 'Combustível (R$)', 'Pedágio/outros (R$)', 'Total (R$)', 'Consumo (km/L)', 'Tipo', 'Observação'].join(';')];
+    list.slice().reverse().forEach(t => {
+      const c = calc(t), cc = ccById(t.centro);
+      rows.push([t.data, q(cc && cc.codigo), q(cc && cc.nome), q(t.origem), q(t.destino), t.kmIni, t.kmFim, c.dist, n(t.litros, 2), n(t.preco, 2), n(c.comb, 2), n(c.outros, 2), n(c.total, 2), c.kml ? n(c.kml, 2) : '', q(t.combustivel), q(t.obs)].join(';'));
+    });
+    const ccSel = ccById(state.cc);
+    const sufixo = ccSel ? '-' + (ccSel.codigo || ccSel.nome).replace(/[^\w-]+/g, '_') : (state.cc === 'none' ? '-sem-centro' : '');
+    const name = 'viagens-' + (state.month === 'all' ? 'todas' : state.month) + sufixo + '.csv';
+    try { await exporter(name, rows.join('\r\n')); } catch (e) { toast('Não foi possível gerar o arquivo.'); }
+  });
+
+  // ---------- etanol x gasolina ----------
+  function verdict() {
+    const et = parseDec($('cEt').value), ga = parseDec($('cGa').value), v = $('verdict');
+    if (!(et > 0 && ga > 0)) { v.textContent = 'Digite os dois preços do posto para comparar.'; return; }
+    const r = et / ga;
+    v.innerHTML = r <= 0.7
+      ? `<b style="color:var(--good)">Abasteça com etanol</b><br>O etanol custa ${fmt(r * 100, 0)}% do preço da gasolina.`
+      : `<b style="color:var(--warn)">Abasteça com gasolina</b><br>O etanol custa ${fmt(r * 100, 0)}% do preço da gasolina, acima dos 70%.`;
+  }
+  $('cEt').addEventListener('input', verdict);
+  $('cGa').addEventListener('input', verdict);
+
+  init();
+})();
+</script>
+</body>
+</html>
