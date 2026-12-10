@@ -1,9 +1,11 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo para os aparelhos baixarem a atualização.
-const VERSAO = 'viagens-v3';
+const VERSAO = 'viagens-v4';
 const ARQUIVOS = [
   './',
   './index.html',
+  './painel.html',
+  './painel-nuvem.js',
   './nuvem.js',
   './firebase-config.js',
   './manifest.webmanifest',
@@ -38,10 +40,10 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) { const copia = res.clone(); caches.open(VERSAO).then((c) => c.put('./index.html', copia)); }
+          if (res.ok) { const copia = res.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
     );
     return;
   }

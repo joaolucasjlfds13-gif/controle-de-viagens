@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Vida 2027</title>
+<meta name="theme-color" content="#11202E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel 2027">
+<meta name="claude:search" content="Aplicativo de acompanhamento diário do Projeto de Vida 2027: hábitos do dia, revisão semanal, metas por pilar, indicadores mensais, dívidas e orçamento, gestão de equipe administrativa de obras, revisão mensal e conquistas. Visual de prancheta de obra em azul-marinho e laranja de segurança. Também chamado de planner, painel de controle pessoal ou habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout: prancheta de obra — hero azul-marinho com malha de projeto, o resto sóbrio em cinza-concreto; laranja de segurança só nas ações */
+:root{color-scheme:light;--bg:#ECEFF2;--surf:#fff;--ink:#14202B;--mut:#566472;--line:#D3D9DF;--soft:#E3E8ED;--acc:#D9480F;--onacc:#fff;--navy:#11202E;--ok:#1B8A57;--warn:#A56A00;--bad:#BF3A2B;--p-prof:#2F6FD6;--p-fin:#3F7D20;--p-saude:#A23B72;--p-familia:#0E7C86;--p-fe:#6B4FC4;--fd:'Barlow Condensed','Arial Narrow',sans-serif;--fb:'IBM Plex Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D141B;--surf:#16212B;--ink:#E8EDF1;--mut:#93A1AE;--line:#2A3744;--soft:#1E2B37;--acc:#FF7A3D;--onacc:#1A0E06;--navy:#0A1620;--ok:#3FBF86;--warn:#E0A93B;--bad:#FF7B6B;--p-prof:#6FA0F5;--p-fin:#7CC35A;--p-saude:#E27DB3;--p-familia:#4CC3CF;--p-fe:#A18CF0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0D141B;--surf:#16212B;--ink:#E8EDF1;--mut:#93A1AE;--line:#2A3744;--soft:#1E2B37;--acc:#FF7A3D;--onacc:#1A0E06;--navy:#0A1620;--ok:#3FBF86;--warn:#E0A93B;--bad:#FF7B6B;--p-prof:#6FA0F5;--p-fin:#7CC35A;--p-saude:#E27DB3;--p-familia:#4CC3CF;--p-fe:#A18CF0}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--fd);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#EAF0F5;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--acc)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px 0;display:flex;flex-direction:column;gap:6px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--fd);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brand b{color:var(--acc)}
+@media(max-width:560px){#status{font-size:0}#status .dot{margin:0;width:10px;height:10px}.brand{font-size:19px}}
+.top-r{display:flex;align-items:center;gap:10px;font-size:12px;color:#9FB0BF}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6B7D8C;margin-right:6px}
+.dot.ok{background:#3FBF86}.dot.busy{background:#E0A93B}.dot.err{background:#FF7B6B}
+.btn-top{background:transparent;border:1px solid #3A4D5E;color:#EAF0F5;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
+.btn-top:hover{border-color:var(--acc)}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.nav::-webkit-scrollbar{display:none}
+.nav button{background:none;border:0;border-bottom:3px solid transparent;color:#9FB0BF;padding:8px 12px 7px;cursor:pointer;font-family:var(--fd);font-size:18px;font-weight:600;letter-spacing:.03em;white-space:nowrap;margin-bottom:-0px}
+.nav button:hover{color:#fff}
+.nav button[aria-current="page"]{color:#fff;border-bottom-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
+</style>
+<header class="top"><div class="top-in">
+  <div class="brand-row">
+    <div class="brand">Projeto de Vida <b>2027</b></div>
+    <div class="top-r"><span id="status"><span class="dot"></span>Carregando…</span><a class="btn-top" href="./" style="text-decoration:none">Viagens</a><button class="btn-top" data-a="backup" type="button">Backup</button></div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Seções"></nav>
+</div></header>
+
+<style>
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card+.card{margin-top:14px}
+.card h2{font-size:24px;margin-bottom:4px}
+.card h3{font-size:19px;margin-bottom:8px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}
+.grid>.card,.grid2>.card{margin:0}
+.stack{display:flex;flex-direction:column;gap:14px}.stack>.card{margin:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.mut{color:var(--mut)}.sm{font-size:13px}.mono{font-family:var(--fm)}
+.sec{margin:26px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:26px}.sec span{color:var(--mut);font-size:13px}
+.btn{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.x{border-color:transparent;background:transparent;color:var(--mut);padding:4px 8px;min-height:30px}
+.btn.x:hover{color:var(--bad)}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px}
+textarea{resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
+input.gh{border-color:transparent;background:transparent;padding-left:4px;padding-right:4px}
+input.gh:hover{border-color:var(--line)}input.gh:focus{background:var(--surf)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.ck{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:var(--surf);cursor:pointer;flex:none;display:inline-grid;place-items:center;padding:0}
+.ck svg{width:16px;height:16px;fill:none;stroke:var(--onacc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.ck.on{background:var(--c,var(--acc));border-color:var(--c,var(--acc))}.ck.on svg{opacity:1}
+.ck:hover{border-color:var(--c,var(--acc))}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--soft);color:var(--mut);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.run{background:color-mix(in srgb,var(--p-prof) 16%,transparent);color:var(--p-prof)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.chip i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--c,var(--acc));border-radius:99px;min-width:0}
+.big{font-family:var(--fd);font-weight:600;font-size:44px;line-height:1}
+.num{font-family:var(--fm);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:4px 12px;cursor:pointer;font-size:13px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mut);font-size:14px;padding:10px 0}
+.note{border-left:4px solid var(--acc);background:var(--soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px}
+</style>
+<main id="main"><div class="card"><h2>Carregando seu painel…</h2><p class="sub">Buscando seus registros salvos.</p></div></main>
+
+<style>
+.hero{background:var(--navy);color:#EAF0F5;border-radius:12px;padding:22px;display:grid;gap:20px;grid-template-columns:1.2fr 1fr;position:relative;overflow:hidden;background-image:linear-gradient(rgba(120,160,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,200,.09) 1px,transparent 1px);background-size:28px 28px}
+.hero .eb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9FB0BF}
+.hero h1{font-size:clamp(40px,7vw,68px);font-weight:700;letter-spacing:.01em;margin:6px 0 8px}
+.hero h1 em{font-style:normal;color:var(--acc);font-size:.6em;letter-spacing:.02em;display:inline-block;margin-top:4px}
+.hero p{margin:0;color:#C5D2DD;max-width:44ch}
+.hero .stat{display:flex;flex-direction:column;gap:8px;justify-content:center;border-left:1px solid #2B3E50;padding-left:20px}
+.hero .big{color:#fff;font-size:56px}
+.hero .bar{background:#243649}.hero .bar>i{background:var(--acc)}
+.hero .mis{font-size:13px;color:#C5D2DD}.hero .mis b{color:#fff}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero .stat{border-left:0;padding-left:0;border-top:1px solid #2B3E50;padding-top:14px}}
+.pc{border-top:4px solid var(--c)}
+.pc h3{display:flex;gap:8px;align-items:center}
+.met{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12px;color:var(--mut)}
+.met .row{justify-content:space-between}
+.hm-wrap{overflow-x:auto;padding-bottom:6px}
+.hm-m{display:grid;grid-auto-columns:12px;grid-template-columns:repeat(53,12px);gap:3px;font-size:11px;color:var(--mut);height:15px;margin-bottom:2px}
+.hm{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
+.hm i{border-radius:3px;background:var(--soft)}
+.hm i.o{background:transparent}.hm i.f{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.hm i.h1{background:color-mix(in srgb,var(--acc) 28%,var(--soft))}.hm i.h2{background:color-mix(in srgb,var(--acc) 52%,var(--soft))}.hm i.h3{background:color-mix(in srgb,var(--acc) 78%,var(--soft))}.hm i.h4{background:var(--acc)}
+.hm i.t{box-shadow:0 0 0 2px var(--ink)}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.al{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.al:last-child{border-bottom:0}
+.al b{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--warn)}
+.al.bad b{background:var(--bad)}.al.ok b{background:var(--ok)}
+</style>
+
+<style>
+.daybar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.daytitle{flex:1;min-width:180px;text-align:center}
+.dow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.dnum{font-family:var(--fd);font-weight:600;font-size:30px;line-height:1.1}
+.cols{display:grid;gap:14px;grid-template-columns:1.25fr 1fr;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.hab{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hab:last-child{border-bottom:0}
+.hab .t{flex:1;min-width:0}.hab .t small{display:block;color:var(--mut);font-size:12px}
+.hab.done .t span{color:var(--mut)}
+.prirow{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.scoreRing{font-family:var(--fd);font-size:48px;font-weight:700;line-height:1}
+.en{display:flex;gap:6px}.en button{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-family:var(--fm)}
+.en button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.rule{font-family:var(--fd);font-size:24px;font-weight:600;line-height:1.15}
+.wk{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.wk th,.wk td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.wk th:first-child,.wk td:first-child{text-align:left;min-width:170px}
+.wk th.td{color:var(--acc)}
+.scroll-x{overflow-x:auto}
+.days7{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.days7 .card{padding:12px}.days7 .card.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.days7 b{font-family:var(--fd);font-size:18px}
+</style>
+
+<style>
+.goal{display:grid;grid-template-columns:1fr 130px 150px 140px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.goal:last-child{border-bottom:0}
+.goal .pg{display:flex;gap:8px;align-items:center}.goal input[type=range]{width:100%;accent-color:var(--c,var(--acc))}
+@media(max-width:860px){.goal{grid-template-columns:1fr 1fr}.goal>:first-child{grid-column:1/-1}}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-size:18px;line-height:1}
+.indr{display:grid;grid-template-columns:minmax(0,1fr) 120px 90px 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.indr:last-child{border-bottom:0}
+@media(max-width:620px){.indr{grid-template-columns:1fr 100px 80px}.indr>:nth-child(4){grid-column:1/-1}}
+.yt{border-collapse:collapse;font-size:12px;min-width:640px;width:100%}
+.yt th,.yt td{padding:5px 3px;text-align:center}.yt td:first-child,.yt th:first-child{text-align:left;min-width:190px;padding-left:0}
+.yt .d{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--soft)}
+.yt .d.ok{background:var(--ok)}.yt .d.warn{background:var(--warn)}.yt .d.bad{background:var(--bad)}.yt .d.run{background:var(--p-prof)}
+.debt{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+.debt .w2{grid-column:span 2}
+.kpi{display:flex;flex-direction:column;gap:2px}.kpi .big{font-size:34px}.kpi small{color:var(--mut);font-size:12px}
+.fase{border-top:4px solid var(--line)}.fase.cur{border-top-color:var(--acc)}.fase.done{border-top-color:var(--ok)}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px auto;gap:8px;align-items:center;padding:4px 0}
+@media(max-width:620px){.bl{grid-template-columns:1fr 90px 90px auto}}
+.tot{font-weight:600;border-top:2px solid var(--ink);padding-top:6px;margin-top:6px}
+.ev{padding:10px 0;border-bottom:1px solid var(--line)}.ev:last-child{border-bottom:0}
+.ev .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(5,12,20,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .box{background:var(--surf);border:1px solid var(--line);border-radius:12px;max-width:560px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.modal h3{font-size:24px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;z-index:60}
+.decl{font-family:var(--fd);font-size:24px;font-weight:500;line-height:1.3;max-width:34ch}
+.decl p{margin:0 0 10px}
+.quote{border-left:4px solid var(--acc);padding-left:14px}
+</style>
+<div id="modal"></div>
+
+<script>
+window.claude={use:function(n){return import('./painel-nuvem.js').then(function(m){return m[n]})}};
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+<script>
+(function(){
+'use strict';
+/* ========== utilidades ========== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const mkey=s=>s.slice(0,7);
+const mondayOf=s=>addDays(s,-((parse(s).getDay()+6)%7));
+const dim=mk=>{const a=mk.split('-').map(Number);return new Date(a[0],a[1],0).getDate()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const mlabel=mk=>{const a=mk.split('-');return MES[+a[1]-1]+' de '+a[0]};
+const mshort=mk=>{const a=mk.split('-');return MS[+a[1]-1]+'/'+a[0].slice(2)};
+const fdate=s=>{const a=s.split('-');return a[2]+'/'+a[1]+'/'+a[0]};
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=n=>Math.round((n||0)*100);
+function money(s){if(typeof s==='number')return s;s=String(s||'').trim().replace(/[^\d.,-]/g,'');if(!s)return 0;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');else if(!/^-?\d+\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?0:n}
+const fin_=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+const TODAY=iso(new Date());
+const MONTHS=(()=>{const r=['2026-12'];for(let m=1;m<=12;m++)r.push('2027-'+pad(m));return r})();
+const defMonth=()=>{const m=mkey(TODAY);return MONTHS.includes(m)?m:(m<MONTHS[0]?MONTHS[0]:MONTHS[MONTHS.length-1])};
+const prevM=mk=>{const a=mk.split('-').map(Number);const d=new Date(a[0],a[1]-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+
+/* ========== constantes do projeto ========== */
+const PIL=[
+ {id:'prof',n:'Crescimento profissional',s:'Profissional',obj:'Preparar-se e construir resultados para alcançar uma posição de gerência.'},
+ {id:'fin',n:'Recuperação financeira',s:'Financeiro',obj:'Quitar ou reduzir significativamente as dívidas e iniciar a construção de patrimônio.'},
+ {id:'saude',n:'Saúde e equilíbrio emocional',s:'Saúde',obj:'Ter mais disposição, saúde e qualidade de vida.'},
+ {id:'familia',n:'Família e casamento',s:'Família',obj:'Estar mais presente e fortalecer o relacionamento com Bruna e os filhos.'},
+ {id:'fe',n:'Fé e desenvolvimento pessoal',s:'Fé e crescimento',obj:'Fortalecer a espiritualidade e desenvolver maturidade emocional e intelectual.'}];
+const PM={};PIL.forEach(p=>PM[p.id]=p);
+const HAB=[
+ {id:'oracao',t:'Oração e reflexão',p:'fe'},
+ {id:'plano',t:'Planejei o dia e defini as prioridades',p:'prof'},
+ {id:'delegar',t:'Deleguei e acompanhei entregas, sem centralizar',p:'prof'},
+ {id:'exerc',t:'Exercício físico',p:'saude',h:'Meta: 3 vezes por semana'},
+ {id:'alim',t:'Alimentação equilibrada',p:'saude'},
+ {id:'sono',t:'Cuidei do sono e do descanso',p:'saude'},
+ {id:'familia',t:'Tempo de qualidade com Bruna e os filhos',p:'familia'},
+ {id:'limite',t:'Não levei o trabalho para dentro de casa',p:'familia'},
+ {id:'gasto',t:'Gastei só o que estava planejado',p:'fin'},
+ {id:'leitura',t:'Leitura ou estudo de 15 minutos',p:'fe'}];
+const FOCO=['Fé, descanso e planejamento pessoal','Planejar a semana e alinhar a equipe','Acompanhar indicadores e processos','Desenvolvimento profissional e exercícios','Acompanhar pendências e resultados','Fechar entregas e avaliar a semana','Família, lazer e atividade física'];
+const MIS=[['Diagnóstico','Organizar finanças, rotina e processos'],['Planejamento','Definir metas, responsabilidades e indicadores'],['Organização','Implantar controles administrativos prioritários'],['Desenvolvimento','Iniciar capacitação em liderança'],['Gestão','Avaliar equipe e melhorar processos'],['Primeira avaliação','Revisar resultados do semestre'],['Evolução','Ampliar autonomia da equipe'],['Consolidação','Fortalecer indicadores e reduzir pendências'],['Crescimento','Apresentar resultados à liderança'],['Estabilidade','Avaliar evolução financeira e pessoal'],['Consolidação','Preparar fechamento dos resultados anuais'],['Avaliação','Fechar 2027 e planejar 2028']];
+const REGRAS=['Não abandonar meus objetivos diante das dificuldades.','Não assumir responsabilidades que posso delegar.','Não misturar problemas profissionais com minha vida familiar.','Não gastar dinheiro sem planejamento.','Não fazer novas dívidas por impulso.','Não negligenciar minha saúde.','Não deixar de valorizar minha esposa e meus filhos.','Não deixar minha fé em segundo plano.','Não medir meu sucesso apenas pelo reconhecimento dos outros.','Não terminar 2027 sendo a mesma pessoa que começou o ano.'];
+const SEED_GOALS=(()=>{const g=[];const add=(p,t,prazo)=>g.push({id:'g'+(g.length+1),p,t,prog:0,st:'nao',prazo:prazo||''});
+ add('prof','Implantar os controles administrativos prioritários','2027-06-30');
+ add('prof','Definir e acompanhar os indicadores das obras','2027-03-31');
+ add('prof','Avaliação individual mensal com 100% da equipe');
+ add('prof','Fazer 2 cursos de gestão ou liderança','2027-12-31');
+ add('prof','Entregar o relatório executivo da minha gestão','2027-09-30');
+ add('prof','Alinhar com a liderança os próximos passos de carreira','2027-12-31');
+ add('fin','Mapear 100% das dívidas e compromissos','2027-01-31');
+ add('fin','Criar o orçamento mensal pessoal e familiar','2027-01-31');
+ add('fin','Definir o plano de negociação com os credores','2027-03-31');
+ add('fin','Separar completamente finanças pessoais e empresariais','2027-03-31');
+ add('fin','Manter 100% dos pagamentos negociados em dia');
+ add('fin','Zero novas dívidas não planejadas');
+ add('fin','Iniciar a reserva de emergência','2027-12-31');
+ add('saude','Exercícios 3 vezes por semana (12 por mês)');
+ add('saude','Melhorar a alimentação de forma progressiva');
+ add('saude','Acompanhar a rotina de sono');
+ add('saude','Reservar 1 momento de descanso por semana');
+ add('saude','Fazer 1 avaliação de saúde preventiva no ano','2027-12-31');
+ add('familia','1 programação especial por mês com Bruna');
+ add('familia','2 atividades em família por mês');
+ add('familia','Planejar e realizar uma viagem em família','2027-12-31');
+ add('familia','1 momento por semana sem celular e sem trabalho');
+ add('fe','Oração e reflexão todos os dias');
+ add('fe','Ler 6 livros no ano','2027-12-31');
+ add('fe','Fazer 2 cursos de desenvolvimento pessoal','2027-12-31');
+ add('fe','Avaliação pessoal mensal');
+ return g})();
+const ANN=[{id:'livros',t:'Livros lidos',meta:6},{id:'cursoG',t:'Cursos de gestão ou liderança',meta:2},{id:'cursoP',t:'Cursos de desenvolvimento pessoal',meta:2},{id:'viagem',t:'Viagem em família',meta:1},{id:'saudeprev',t:'Avaliação de saúde preventiva',meta:1}];
+const JAN=['Organizar todos os meus compromissos financeiros.','Construir meu orçamento pessoal e familiar.','Definir a rotina de exercícios físicos.','Estabelecer momentos exclusivos com Bruna e meus filhos.','Mapear as principais dificuldades da equipe administrativa.','Definir os indicadores de desempenho das obras.','Escolher o primeiro curso de liderança.','Estabelecer minha rotina diária de oração e reflexão.','Definir as três principais metas profissionais do ano.','Registrar minhas metas e compromissos em um único painel (este aqui).'];
+const CONTROLES=[['nf','Notas fiscais','Recebimento, registro e lançamento'],['rcoc','RC/OC','Solicitação, aprovação e acompanhamento'],['colab','Colaboradores','Admissões, demissões e movimentações'],['equip','Equipamentos','Controle, localização e responsabilidade'],['veic','Veículos','Utilização, manutenção e documentação'],['comb','Combustível','Consumo e acompanhamento'],['alim','Alimentação','Controle de despesas e contratos'],['contr','Contratos','Vigências, reajustes e pendências']];
+const CST=[['0','Não iniciado'],['1','Mapeando o processo'],['2','Modelo em teste'],['3','Padronizado']];
+const ETAPAS=[['Etapa 1 · Mentalidade gerencial','2027-01','2027-03','Deixar de centralizar problemas e começar a construir soluções estruturadas, com responsabilidades e processos definidos.'],['Etapa 2 · Gestão por resultados','2027-04','2027-06','Implantar indicadores, avaliar produtividade, reduzir falhas e desenvolver autonomia na equipe.'],['Etapa 3 · Visibilidade estratégica','2027-07','2027-09','Apresentar resultados, propor melhorias e participar mais ativamente das decisões estratégicas.'],['Etapa 4 · Preparação para gerência','2027-10','2027-12','Consolidar o histórico de entregas, demonstrar capacidade de gestão e alinhar com a liderança os próximos passos de carreira.']];
+const FASES=[['q1','Janeiro a março','Diagnóstico e organização financeira','2027-01','2027-03'],['q2','Abril a junho','Negociação e redução das dívidas','2027-04','2027-06'],['q3','Julho a setembro','Fortalecimento financeiro','2027-07','2027-09'],['q4','Outubro a dezembro','Reserva e planejamento para 2028','2027-10','2027-12']];
+const DST=[['map','Mapeada'],['neg','Em negociação'],['acordo','Acordo fechado'],['pag','Pagando'],['quit','Quitada']];
+const PORT=['Resultado','Melhoria implantada','Problema resolvido','Pessoa desenvolvida','Economia gerada'];
+const REV=[['prof','Profissional',[['r1','Cumpri minhas principais metas de gestão?'],['r2','Desenvolvi minha equipe?'],['r3','Apresentei resultados e melhorias?']]],['fin','Financeiro',[['r4','Respeitei meu orçamento?'],['r5','Cumpri os acordos financeiros?'],['r6','Consegui avançar na recuperação financeira?']]],['saude','Saúde e pessoal',[['r7','Pratiquei exercícios regularmente?'],['r8','Cuidei do meu descanso?'],['r9','Consegui administrar melhor minhas preocupações?']]],['familia','Família',[['r10','Dediquei tempo de qualidade à Bruna?'],['r11','Estive presente com meus filhos?'],['r12','Construí bons momentos em família?']]],['fe','Fé e desenvolvimento',[['r13','Mantive minha rotina de oração?'],['r14','Investi no meu desenvolvimento?'],['r15','Tive tempo para refletir e agradecer?']]]];
+const VIS={prof:'Ter construído resultados consistentes, uma equipe mais independente e estar preparado para assumir uma gerência.',fin:'Ter reduzido significativamente minhas dívidas, cumprido minhas negociações e iniciado minha reserva financeira.',saude:'Ter uma rotina mais saudável, disposição e equilíbrio emocional.',familia:'Ter fortalecido meu casamento, acompanhado meus filhos e construído lembranças especiais.',fe:'Ter fortalecido minha fé, minha gratidão e minha confiança em Deus.'};
+const WKI=[['w1','Revisei minhas metas pessoais e profissionais'],['w2','Fiz a reunião semanal objetiva com a equipe'],['w3','Acompanhei os indicadores e as pendências'],['w4','Tive 1 momento sem celular e sem trabalho com a família'],['w5','Tive 1 momento de descanso'],['w6','Planejei a próxima semana']];
+const BUD_DEF=()=>[['r','Salário / renda principal'],['r','Outras rendas'],['d','Moradia'],['d','Alimentação'],['d','Transporte e veículo'],['d','Saúde'],['d','Educação'],['d','Família e lazer'],['d','Acordos de dívidas'],['d','Reserva de emergência'],['d','Outros']].map((a,i)=>({id:'b'+i,t:a[0],c:a[1],pv:0,rl:0}));
+
+/* ========== estado e persistência ========== */
+let S={},dbc=null,mode='load',DL=null;
+const timers={},busy={};
+function setStatus(){const el=$('#status');if(!el)return;const m={load:['','Carregando…'],ok:['ok','Salvo na sua conta'],busy:['busy','Salvando…'],err:['err','Erro ao salvar'],local:['busy','Só neste aparelho: entre com Google na tela Viagens']}[mode];el.innerHTML='<span class="dot '+m[0]+'"></span>'+m[1]}
+function persist(name){try{localStorage.setItem('pv27:'+name,JSON.stringify(S[name]))}catch(e){}
+ if(!dbc)return;mode='busy';setStatus();clearTimeout(timers[name]);timers[name]=setTimeout(()=>flush(name),600)}
+async function flush(name){if(busy[name]){timers[name]=setTimeout(()=>flush(name),400);return}
+ busy[name]=1;try{await dbc.doc(name).set(S[name]);mode='ok'}catch(e){mode='err'}finally{busy[name]=0;if(!Object.values(busy).some(Boolean))setStatus()}}
+function mut(name,fn,keep){const o=S[name]||(S[name]={});fn(o);persist(name);renderSoon(keep)}
+
+/* ========== acessores ========== */
+const dayRec=d=>(S['d-'+mkey(d)]&&S['d-'+mkey(d)].days&&S['d-'+mkey(d)].days[d])||{};
+const hdone=(d,id)=>!!(dayRec(d).h&&dayRec(d).h[id]);
+const score=d=>{const r=dayRec(d);if(!r.h)return null;return HAB.filter(h=>r.h[h.id]).length/HAB.length};
+function setDay(d,fn){mut('d-'+mkey(d),o=>{o.days=o.days||{};const r=o.days[d]=o.days[d]||{};fn(r)})}
+function monthCount(mk,id){const o=S['d-'+mk];if(!o||!o.days)return 0;return Object.keys(o.days).filter(k=>o.days[k].h&&o.days[k].h[id]).length}
+function monthAdh(mk){const o=S['d-'+mk];if(!o||!o.days)return null;const ks=Object.keys(o.days).filter(k=>o.days[k].h);if(!ks.length)return null;let t=0;ks.forEach(k=>t+=score(k));return t/ks.length}
+function allDays(){const r=[];Object.keys(S).forEach(k=>{if(k.indexOf('d-')===0&&S[k].days)Object.keys(S[k].days).forEach(d=>{if(S[k].days[d].h)r.push(d)})});return r.sort()}
+function streak(){let d=TODAY,n=0;const s0=score(d);if(s0==null||s0<.6)d=addDays(d,-1);for(let i=0;i<500;i++){const s=score(d);if(s!=null&&s>=.6){n++;d=addDays(d,-1)}else break}return n}
+function pillarAdh(pid){const all=allDays();if(!all.length)return null;const hs=HAB.filter(h=>h.p===pid);let win=Math.max(1,Math.min(30,diffDays(all[0],TODAY)+1));let done=0;for(let i=0;i<win;i++){const d=addDays(TODAY,-i);hs.forEach(h=>{if(hdone(d,h.id))done++})}return done/(win*hs.length)}
+const goals=()=>(S.goals&&S.goals.items)||SEED_GOALS;
+function setGoals(fn){mut('goals',o=>{if(!o.items)o.items=clone(SEED_GOALS);fn(o.items)})}
+const gprog=g=>g.st==='ok'?100:(+g.prog||0);
+const cfg=()=>S.cfg||{};
+const fin=()=>S.fin||{};
+const debts=()=>fin().debts||[];
+const pays=()=>fin().pays||[];
+const paidBy=id=>pays().filter(p=>p.d===id).reduce((a,p)=>a+money(p.v),0);
+const target=d=>money(d.neg)||money(d.orig);
+function mutFin(fn){mut('fin',o=>{o.debts=o.debts||[];o.pays=o.pays||[];o.res=o.res||{meta:0,ap:[]};o.fase=o.fase||{};fn(o)})}
+const gest=()=>S.gest||{};
+function mutGest(fn){mut('gest',o=>{o.ctrl=o.ctrl||{};o.team=o.team||[];o.aval=o.aval||{};o.port=o.port||[];fn(o)})}
+const rev=()=>S.rev||{};
+function mutRev(fn){mut('rev',o=>{o.ind=o.ind||{};o.chk=o.chk||{};o.note=o.note||{};o.tri=o.tri||{};fn(o)})}
+const conq=()=>S.conq||{};
+function mutConq(fn){mut('conq',o=>{o.items=o.items||[];o.vis=o.vis||{};fn(o)})}
+function mutCfg(fn){mut('cfg',o=>{o.ann=o.ann||{};o.jan=o.jan||{};fn(o)})}
+function missao(d){const y=+d.slice(0,4),m=+d.slice(5,7);if(y<2027)return['Preparação','Organizar dívidas, rotina e processos antes de janeiro'];if(y>2027)return['Novo ciclo','Planejar o próximo ano'];return MIS[m-1]}
+function lastSunday(mk){const a=mk.split('-').map(Number);const d=new Date(a[0],a[1],0);d.setDate(d.getDate()-d.getDay());return iso(d)}
+const dayOfYear=dt=>Math.floor((dt-new Date(dt.getFullYear(),0,0))/864e5);
+
+/* ========== indicadores mensais ========== */
+const futureM=mk=>mk>mkey(TODAY);
+function teamAval(mk){const t=gest().team||[];if(!t.length)return null;const a=(gest().aval||{})[mk]||{};return Math.round(100*t.filter(p=>a[p.id]).length/t.length)}
+function payOnTime(mk){const p=pays().filter(x=>mkey(x.date)===mk);if(!p.length)return null;return Math.round(100*p.filter(x=>x.ok!==false).length/p.length)}
+function aporteSum(mk){return ((fin().res&&fin().res.ap)||[]).filter(a=>mkey(a.date)===mk).reduce((s,a)=>s+money(a.v),0)}
+const IND=[
+ {id:'reu',p:'prof',t:'Reuniões de acompanhamento',meta:4,tp:'min',u:'no mês'},
+ {id:'aval',p:'prof',t:'Avaliações individuais feitas',meta:100,tp:'min',u:'% da equipe',auto:teamAval},
+ {id:'nf',p:'prof',t:'Notas fiscais registradas',meta:100,tp:'min',u:'%'},
+ {id:'lanc',p:'prof',t:'Lançamentos dentro do prazo',meta:95,tp:'min',u:'%'},
+ {id:'med',p:'prof',t:'Medições entregues no prazo',meta:100,tp:'min',u:'%'},
+ {id:'pag',p:'fin',t:'Pagamentos negociados em dia',meta:100,tp:'min',u:'%',auto:payOnTime},
+ {id:'nova',p:'fin',t:'Novas dívidas não planejadas',meta:0,tp:'max',u:'quantidade'},
+ {id:'orc',p:'fin',t:'Orçamento do mês atualizado',meta:1,tp:'bool'},
+ {id:'aporte',p:'fin',t:'Aporte na reserva',meta:null,tp:'num',u:'R$',auto:aporteSum,money:1},
+ {id:'exerc',p:'saude',t:'Exercícios físicos',meta:12,tp:'min',u:'no mês',auto:mk=>monthCount(mk,'exerc')},
+ {id:'desc',p:'saude',t:'Momentos de descanso',meta:4,tp:'min',u:'no mês'},
+ {id:'bruna',p:'familia',t:'Programação especial com Bruna',meta:1,tp:'min',u:'no mês'},
+ {id:'famil',p:'familia',t:'Atividades em família',meta:2,tp:'min',u:'no mês'},
+ {id:'semcel',p:'familia',t:'Momentos sem celular e sem trabalho',meta:4,tp:'min',u:'no mês'},
+ {id:'oracao',p:'fe',t:'Dias com oração e reflexão',meta:mk=>dim(mk),tp:'min',u:'dias',auto:mk=>monthCount(mk,'oracao')}];
+const metaOf=(i,mk)=>typeof i.meta==='function'?i.meta(mk):i.meta;
+function indVal(i,mk){if(i.auto){if(futureM(mk))return{v:null,auto:1};const a=i.auto(mk);if(a!=null)return{v:a,auto:1}}const o=rev().ind&&rev().ind[mk];const v=o?o[i.id]:undefined;return{v:v===undefined||v===''?null:v,auto:0}}
+function indSt(i,mk,v){const m=metaOf(i,mk);if(v==null||m==null)return null;if(i.tp==='bool')return v?'ok':'bad';if(i.tp==='max')return v<=m?'ok':'bad';if(v>=m)return'ok';if(mk===mkey(TODAY))return'run';return v>=.7*m?'warn':'bad'}
+const STL={ok:'Na meta',warn:'Perto',bad:'Abaixo',run:'Em andamento'};
+
+/* ========== componentes ========== */
+const chk=(on,attrs,c)=>'<button type="button" role="checkbox" aria-checked="'+(!!on)+'" class="ck'+(on?' on':'')+'"'+(c?' style="--c:var(--p-'+c+')"':'')+' '+attrs+'><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>';
+const sel=(opts,val,attrs)=>'<select '+attrs+'>'+opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>';
+const inp=(val,attrs,type)=>'<input type="'+(type||'text')+'" value="'+esc(val)+'" '+attrs+'>';
+const ta=(val,attrs)=>'<textarea '+attrs+'>'+esc(val)+'</textarea>';
+const bar=(p,c)=>'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;--c:'+(c?'var(--p-'+c+')':'var(--acc)')+'"></i></div>';
+const pchip=p=>'<span class="chip" style="--c:var(--p-'+p+')"><i></i>'+esc(PM[p].s)+'</span>';
+const monthTabs=(cur,act)=>'<div class="tabs" role="group" aria-label="Mês">'+MONTHS.map(m=>'<button type="button" data-a="'+act+'" data-v="'+m+'" aria-pressed="'+(m===cur)+'">'+mshort(m)+'</button>').join('')+'</div>';
+const sec=(t,s)=>'<div class="sec"><h2>'+t+'</h2>'+(s?'<span>'+s+'</span>':'')+'</div>';
+
+/* ========== PAINEL ========== */
+function heat(){const start=mondayOf('2027-01-01');let cells='',labels='';
+ for(let w=0;w<53;w++)for(let r=0;r<7;r++){const d=addDays(start,w*7+r);let c='';
+  if(d.slice(0,4)!=='2027')c='o';else{const s=score(d);if(d>TODAY)c='f';else if(s==null)c='';else c=s<.34?'h1':s<.67?'h2':s<.9?'h3':'h4';
+   if(d===TODAY)c+=' t';cells+='<i class="'+c+'" title="'+fdate(d)+(s!=null?' · '+pct(s)+'%':'')+'"></i>';continue}
+  cells+='<i class="'+c+'"></i>'}
+ for(let m=0;m<12;m++){const c=Math.floor(diffDays(start,'2027-'+pad(m+1)+'-01')/7);labels+='<span style="grid-column:'+(c+1)+'/span 3">'+MS[m]+'</span>'}
+ return '<div class="hm-wrap"><div class="hm-m">'+labels+'</div><div class="hm">'+cells+'</div></div>'}
+function alerts(){const a=[];const mk=mkey(TODAY);
+ if(!debts().length)a.push(['','Mapeie todas as dívidas e compromissos na aba Finanças (meta: 100% até janeiro).']);
+ goals().forEach(g=>{if(g.st==='ok'||!g.prazo)return;const d=diffDays(TODAY,g.prazo);if(d<0)a.push(['bad','Meta atrasada ('+fdate(g.prazo)+'): '+g.t]);else if(d<=21)a.push(['','Prazo em '+d+' dia'+(d===1?'':'s')+' ('+fdate(g.prazo)+'): '+g.t])});
+ const ls=lastSunday(mk);if(mk>='2027-01'&&MONTHS.includes(mk)){const d=diffDays(TODAY,ls);if(d>=0&&d<=3&&!Object.keys((rev().chk||{})[mk]||{}).length)a.push(['','Revisão mensal de '+MES[+mk.slice(5)-1]+' no domingo, '+fdate(ls)+'. Reserve uma hora para ela.'])}
+ const pm=prevM(mk);if(pm>='2027-01'&&+TODAY.slice(8)<=10&&!Object.keys((rev().chk||{})[pm]||{}).length)a.push(['bad','A revisão de '+MES[+pm.slice(5)-1]+' ainda não foi feita.']);
+ return a}
+function vPainel(){
+ const y=TODAY.slice(0,4)==='2027';const m=missao(TODAY);const dy=diffDays('2027-01-01',TODAY)+1;
+ const hero='<section class="hero"><div><div class="eb">Projeto de vida</div><h1>2027<br><em>O ano da minha evolução</em></h1><p>Crescer na carreira. Recuperar minha liberdade financeira. Fortalecer minha família. Cuidar de mim e da minha fé.</p></div>'+
+  '<div class="stat">'+(TODAY<'2027-01-01'?'<div class="eb">Largada em 1º de janeiro</div><div class="big">'+(-dy+1)+' dias</div><div class="mis">Use o tempo até lá para fazer o plano de partida de janeiro.</div>':'<div class="eb">Andamento do ano</div><div class="big">Dia '+Math.min(dy,365)+' <span style="font-size:24px;color:#9FB0BF">de 365</span></div><div class="bar"><i style="width:'+Math.min(100,dy/3.65)+'%"></i></div>')+
+  '<div class="mis">Missão do mês: <b>'+esc(m[0])+'</b>. '+esc(m[1])+'.</div></div></section>';
+ const sc=score(TODAY),st=streak();
+ const hojeC='<div class="card"><h3>Hoje</h3><div class="row sp" style="align-items:flex-end"><div><div class="scoreRing">'+(sc==null?'0':pct(sc))+'%</div><div class="sub" style="margin:0">dos hábitos de hoje</div></div><div style="text-align:right"><div class="scoreRing">'+st+'</div><div class="sub" style="margin:0">dia'+(st===1?'':'s')+' seguidos com 60% ou mais</div></div></div><div style="margin:12px 0">'+bar(pct(sc))+'</div><button class="btn pri" data-a="tab" data-v="hoje" type="button">Registrar o dia</button></div>';
+ const td=debts().reduce((a,d)=>a+target(d),0),tp=debts().reduce((a,d)=>a+paidBy(d.id),0);const res=(fin().res&&fin().res.ap||[]).reduce((a,x)=>a+money(x.v),0);const rm=money(fin().res&&fin().res.meta);
+ const finC='<div class="card"><h3>Dívidas e reserva</h3>'+(debts().length?'<div class="row sp"><div class="kpi"><div class="big num">'+brl(Math.max(0,td-tp))+'</div><small>saldo a pagar em '+debts().length+' dívida'+(debts().length===1?'':'s')+'</small></div><div class="kpi" style="text-align:right"><div class="big num">'+pct(td?tp/td:0)+'%</div><small>quitado</small></div></div><div style="margin:10px 0">'+bar(pct(td?tp/td:0),'fin')+'</div>':'<p class="empty">Nenhuma dívida cadastrada ainda.</p>')+'<div class="row sp sm"><span class="mut">Reserva de emergência</span><b class="num">'+brl(res)+(rm?' de '+brl(rm):'')+'</b></div><div style="margin-top:12px"><button class="btn" data-a="tab" data-v="fin" type="button">Abrir finanças</button></div></div>';
+ const al=alerts();const alC='<div class="card"><h3>Atenção</h3>'+(al.length?al.slice(0,6).map(x=>'<div class="al '+x[0]+'"><b></b><span>'+esc(x[1])+'</span></div>').join(''):'<p class="empty">Nada pendente agora.</p>')+'</div>';
+ const pcs=PIL.map(p=>{const gs=goals().filter(g=>g.p===p.id);const gp=gs.length?gs.reduce((a,g)=>a+gprog(g),0)/gs.length:0;const ad=pillarAdh(p.id);
+  return '<div class="card pc" style="--c:var(--p-'+p.id+')"><h3>'+esc(p.n)+'</h3><div class="sub" style="margin:0">'+esc(p.obj)+'</div><div class="met"><div class="row"><span>Hábitos nos últimos 30 dias</span><b class="num">'+(ad==null?'—':pct(ad)+'%')+'</b></div>'+bar(pct(ad||0),p.id)+'<div class="row" style="margin-top:6px"><span>Metas do pilar ('+gs.filter(g=>g.st==='ok').length+' de '+gs.length+' concluídas)</span><b class="num">'+Math.round(gp)+'%</b></div>'+bar(gp,p.id)+'</div></div>'}).join('');
+ const hm='<div class="card"><div class="row sp"><h3>Mapa de 2027</h3><div class="legend">menos<i style="background:var(--soft)"></i><i style="background:color-mix(in srgb,var(--acc) 28%,var(--soft))"></i><i style="background:color-mix(in srgb,var(--acc) 52%,var(--soft))"></i><i style="background:color-mix(in srgb,var(--acc) 78%,var(--soft))"></i><i style="background:var(--acc)"></i>mais</div></div><p class="sub">Cada quadrado é um dia, colorido pelo percentual de hábitos cumpridos.</p>'+heat()+'</div>';
+ const jd=cfg().jan||{};const jn=JAN.filter((t,i)=>jd[i]).length;
+ const janC=(TODAY<'2027-02-01'||jn<JAN.length)?'<div class="card"><div class="row sp"><h3>Plano de partida: janeiro de 2027</h3><span class="pill '+(jn===JAN.length?'ok':'')+'">'+jn+' de '+JAN.length+'</span></div><p class="sub">Missão: colocar minha vida em ordem. Sem tentar mudar tudo ao mesmo tempo.</p>'+JAN.map((t,i)=>'<div class="hab'+(jd[i]?' done':'')+'">'+chk(jd[i],'data-a="jan" data-i="'+i+'" aria-label="'+esc(t)+'"')+'<div class="t"><span>'+esc(t)+'</span></div></div>').join('')+'</div>':'';
+ const reg='<div class="card"><h3>Regra do dia</h3><div class="rule quote">'+esc(REGRAS[dayOfYear(new Date())%10])+'</div><p class="sub" style="margin-top:10px">Deus à frente, disciplina no caminho e coragem para vencer.</p></div>';
+ return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
+
+/* ========== HOJE ========== */
+function vHoje(){const d=ui.day,dt=parse(d),rec=dayRec(d),h=rec.h||{};const done=HAB.filter(x=>h[x.id]).length,sc=done/HAB.length;
+ const pri=rec.p||[{t:'',d:0},{t:'',d:0},{t:'',d:0}];const m=missao(d);const isT=d===TODAY;
+ const wkS=mondayOf(d);let ex=0;for(let i=0;i<7;i++)if(hdone(addDays(wkS,i),'exerc'))ex++;
+ const bar1='<div class="daybar"><button class="btn" data-a="dayShift" data-n="-1" type="button" aria-label="Dia anterior">‹</button><div class="daytitle"><div class="dow">'+DSEM[dt.getDay()]+(isT?' · hoje':'')+'</div><div class="dnum">'+dt.getDate()+' de '+MES[dt.getMonth()].toLowerCase()+' de '+dt.getFullYear()+'</div></div><button class="btn" data-a="dayShift" data-n="1" type="button" aria-label="Próximo dia">›</button>'+(isT?'':'<button class="btn" data-a="dayToday" type="button">Ir para hoje</button>')+'</div>';
+ const habs='<div class="card"><div class="row sp"><h2>Hábitos do dia</h2><div class="scoreRing">'+pct(sc)+'%</div></div><div style="margin:4px 0 8px">'+bar(pct(sc))+'</div>'+HAB.map(x=>'<div class="hab'+(h[x.id]?' done':'')+'">'+chk(h[x.id],'data-a="hab" data-id="'+x.id+'" data-date="'+d+'" aria-label="'+esc(x.t)+'"',x.p)+'<div class="t"><span>'+esc(x.t)+'</span><small>'+esc(PM[x.p].s)+(x.h?' · '+esc(x.h)+' (esta semana: '+ex+' de 3)':'')+'</small></div></div>').join('')+'</div>';
+ const pr='<div class="card"><h3>Três prioridades do dia</h3><p class="sub">O que precisa acontecer hoje para o dia valer a pena.</p>'+pri.map((p,i)=>'<div class="prirow">'+chk(p.d,'data-a="priDone" data-i="'+i+'" aria-label="Prioridade '+(i+1)+' concluída"')+inp(p.t,'data-c="pri" data-i="'+i+'" placeholder="Prioridade '+(i+1)+'" aria-label="Prioridade '+(i+1)+'"')+'</div>').join('')+'</div>';
+ const foco='<div class="card"><div class="sub" style="margin:0">Foco de '+DSEM[dt.getDay()].toLowerCase()+'</div><h3 style="font-size:24px">'+FOCO[dt.getDay()]+'</h3><div class="sub" style="margin:8px 0 0">Missão do mês: <b>'+esc(m[0])+'</b>. '+esc(m[1])+'.</div></div>';
+ const regra='<div class="card"><div class="sub" style="margin:0">Regra que não negocio</div><div class="rule quote" style="margin-top:6px">'+esc(REGRAS[dayOfYear(dt)%10])+'</div></div>';
+ const ref='<div class="card"><h3>Fechamento do dia</h3><label class="f">Gratidão e reflexão'+ta(rec.g||'','data-c="dtxt" data-f="g" placeholder="Pelo que sou grato hoje? O que aprendi?"')+'</label><label class="f" style="margin-top:10px">Vitória do dia'+inp(rec.v||'','data-c="dtxt" data-f="v" placeholder="Uma conquista, por menor que seja"')+'</label>'+(rec.v?'<div style="margin-top:8px"><button class="btn" data-a="vitConq" type="button">Guardar nas conquistas</button></div>':'')+'<div style="margin-top:12px"><div class="sub" style="margin:0 0 6px">Energia hoje</div><div class="en">'+[1,2,3,4,5].map(n=>'<button type="button" data-a="energia" data-n="'+n+'" aria-pressed="'+(rec.e===n)+'">'+n+'</button>').join('')+'</div></div></div>';
+ return bar1+'<div class="cols"><div class="stack">'+habs+'</div><div class="stack">'+foco+pr+regra+ref+'</div></div>'}
+
+/* ========== SEMANA ========== */
+function vSemana(){const w=ui.wk;const days=[0,1,2,3,4,5,6].map(i=>addDays(w,i));const wr=(S['d-'+mkey(w)]&&S['d-'+mkey(w)].w&&S['d-'+mkey(w)].w[w])||{};const c=wr.c||{};
+ let ex=0;days.forEach(d=>{if(hdone(d,'exerc'))ex++});
+ const head='<div class="daybar"><button class="btn" data-a="wkShift" data-n="-7" type="button" aria-label="Semana anterior">‹</button><div class="daytitle"><div class="dow">Semana</div><div class="dnum">'+fdate(w).slice(0,5)+' a '+fdate(addDays(w,6)).slice(0,5)+'</div></div><button class="btn" data-a="wkShift" data-n="7" type="button" aria-label="Próxima semana">›</button>'+(w===mondayOf(TODAY)?'':'<button class="btn" data-a="wkToday" type="button">Semana atual</button>')+'</div>';
+ const tbl='<div class="card"><h2>Hábitos da semana</h2><p class="sub">Toque na célula para marcar ou desmarcar o dia.</p><div class="scroll-x"><table class="wk"><thead><tr><th></th>'+days.map((d,i)=>'<th class="'+(d===TODAY?'td':'')+'">'+DS[i]+'<br><span class="mut">'+d.slice(8)+'</span></th>').join('')+'<th>Total</th></tr></thead><tbody>'+HAB.map(x=>{let n=0;const cells=days.map(d=>{const on=hdone(d,x.id);if(on)n++;return '<td>'+chk(on,'data-a="hab" data-id="'+x.id+'" data-date="'+d+'" aria-label="'+esc(x.t+' em '+fdate(d))+'"',x.p)+'</td>'}).join('');return '<tr><td>'+esc(x.t)+'</td>'+cells+'<td class="num">'+n+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+ const rv='<div class="card"><h2>Revisão da semana</h2><p class="sub">Faça no sábado ou no domingo, em 15 minutos.</p><div class="hab'+(ex>=3?' done':'')+'"><span class="ck'+(ex>=3?' on':'')+'" style="--c:var(--p-saude);cursor:default"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><div class="t"><span>Exercícios 3 vezes ou mais</span><small>Automático: '+ex+' nesta semana</small></div></div>'+WKI.map(x=>'<div class="hab'+(c[x[0]]?' done':'')+'">'+chk(c[x[0]],'data-a="wkc" data-id="'+x[0]+'" aria-label="'+esc(x[1])+'"')+'<div class="t"><span>'+esc(x[1])+'</span></div></div>').join('')+'<label class="f" style="margin-top:12px">Aprendizado da semana'+ta(wr.a||'','data-c="wkt" data-f="a"')+'</label><label class="f" style="margin-top:10px">Prioridade número 1 da próxima semana'+inp(wr.n||'','data-c="wkt" data-f="n"')+'</label></div>';
+ const rot=[['Segunda','Planejar a semana e alinhar equipe'],['Terça','Acompanhar indicadores e processos'],['Quarta','Desenvolvimento profissional e exercícios'],['Quinta','Acompanhar pendências e resultados'],['Sexta','Fechar entregas e avaliar a semana'],['Sábado','Família, lazer e atividade física'],['Domingo','Fé, descanso e planejamento pessoal']];
+ const rotH='<div class="days7">'+rot.map((r,i)=>'<div class="card'+(days[i]===TODAY?' today':'')+'"><b>'+r[0]+'</b><div class="sm mut">'+esc(r[1])+'</div></div>').join('')+'</div>';
+ return head+'<div class="stack">'+tbl+'<div class="grid2">'+rv+'<div class="card"><h3>Rotina semanal ideal</h3><p class="sub">Não precisa seguir à risca. O objetivo é impedir que o trabalho ocupe todos os espaços da vida.</p>'+rotH+'</div></div></div>'}
+
+/* ========== METAS ========== */
+function vMetas(){const gs=goals();const annV=cfg().ann||{};
+ const ann='<div class="card"><h2>Metas anuais contáveis</h2><p class="sub">Use os botões para registrar cada conquista ao longo do ano.</p><div class="grid">'+ANN.map(a=>{const v=annV[a.id]||0;return '<div><div class="row sp"><span class="sm">'+a.t+'</span><span class="pill '+(v>=a.meta?'ok':'')+'">'+v+' de '+a.meta+'</span></div><div class="stepper" style="margin-top:6px"><button type="button" data-a="ann" data-id="'+a.id+'" data-n="-1" aria-label="Diminuir">−</button><div style="flex:1">'+bar(100*v/a.meta,a.id==='livros'||a.id==='cursoP'?'fe':a.id==='cursoG'?'prof':a.id==='viagem'?'familia':'saude')+'</div><button type="button" data-a="ann" data-id="'+a.id+'" data-n="1" aria-label="Aumentar">+</button></div></div>'}).join('')+'</div></div>';
+ const filt='<div class="tabs" style="margin:16px 0 4px"><button type="button" data-a="pf" data-v="all" aria-pressed="'+(ui.pf==='all')+'">Todos os pilares</button>'+PIL.map(p=>'<button type="button" data-a="pf" data-v="'+p.id+'" aria-pressed="'+(ui.pf===p.id)+'">'+p.s+'</button>').join('')+'</div>';
+ const cards=PIL.filter(p=>ui.pf==='all'||ui.pf===p.id).map(p=>{const l=gs.filter(g=>g.p===p.id);const avg=l.length?l.reduce((a,g)=>a+gprog(g),0)/l.length:0;
+  return '<div class="card pc" style="--c:var(--p-'+p.id+')"><div class="row sp"><h2>'+esc(p.n)+'</h2><b class="num">'+Math.round(avg)+'%</b></div><div class="sub">'+esc(p.obj)+'</div>'+bar(avg,p.id)+'<div style="margin-top:8px">'+l.map(g=>{const late=g.prazo&&g.st!=='ok'&&g.prazo<TODAY;return '<div class="goal" style="--c:var(--p-'+p.id+')">'+inp(g.t,'class="gh" data-c="gtitle" data-id="'+g.id+'" aria-label="Meta"')+sel([['nao','Não iniciada'],['and','Em andamento'],['ok','Concluída']],g.st,'data-c="gst" data-id="'+g.id+'" aria-label="Situação"')+'<div class="pg"><input type="range" min="0" max="100" step="5" value="'+gprog(g)+'" data-c="gprog" data-id="'+g.id+'" aria-label="Progresso"><span class="num sm">'+gprog(g)+'%</span></div><div>'+inp(g.prazo||'','data-c="gprazo" data-id="'+g.id+'" aria-label="Prazo"'+(late?' style="border-color:var(--bad)"':''),'date')+'</div><button class="btn x" type="button" data-a="gdel" data-id="'+g.id+'" aria-label="Excluir meta">✕</button></div>'}).join('')+'</div><div class="addrow">'+inp('','id="ng-'+p.id+'" placeholder="Adicionar meta ao pilar" aria-label="Nova meta"')+'<button class="btn" type="button" data-a="gadd" data-p="'+p.id+'">Adicionar</button></div></div>'}).join('');
+ return ann+filt+'<div class="stack" style="margin-top:10px">'+cards+'</div>'}
+
+/* ========== INDICADORES ========== */
+function vInd(){const mk=ui.im;
+ const rows=PIL.map(p=>{const l=IND.filter(i=>i.p===p.id);return '<div class="card pc" style="--c:var(--p-'+p.id+')"><h3>'+esc(p.n)+'</h3>'+l.map(i=>{const iv=indVal(i,mk);const m=metaOf(i,mk);const s=indSt(i,mk,iv.v);let field;
+   if(iv.auto)field='<span class="num"><b>'+(i.money?brl(iv.v):iv.v)+'</b></span>';
+   else if(i.tp==='bool')field=chk(iv.v,'data-a="indBool" data-id="'+i.id+'" aria-label="'+esc(i.t)+'"');
+   else field=inp(iv.v==null?'':(i.money?fin_(iv.v):iv.v),'data-c="indv" data-id="'+i.id+'" inputmode="decimal" aria-label="'+esc(i.t)+'"'+(i.money?' data-m="1"':''));
+   return '<div class="indr"><div>'+esc(i.t)+'<div class="sm mut">'+(iv.auto?'Automático':'Digite o resultado')+'</div></div><div>'+field+'</div><div class="sm mut">'+(m==null?'':(i.tp==='max'?'até ':i.tp==='bool'?'sim':'meta ')+(i.tp==='bool'?'':m))+' <span style="white-space:nowrap">'+(i.u||'')+'</span></div><div>'+(s?'<span class="pill '+s+'">'+STL[s]+'</span>':'')+'</div></div>'}).join('')+'</div>'}).join('');
+ const yr=MONTHS.filter(m=>m>='2027-01');const withMeta=IND.filter(i=>i.meta!=null);
+ const tbl='<div class="card"><h2>O ano em semáforo</h2><p class="sub">Verde: na meta. Âmbar: perto. Vermelho: abaixo. Azul: mês em andamento.</p><div class="scroll-x"><table class="yt"><thead><tr><th></th>'+yr.map(m=>'<th>'+MS[+m.slice(5)-1]+'</th>').join('')+'</tr></thead><tbody>'+withMeta.map(i=>'<tr><td>'+esc(i.t)+'</td>'+yr.map(m=>{const iv=indVal(i,m);const s=indSt(i,m,iv.v);return '<td><span class="d '+(s||'')+'" title="'+mshort(m)+'"></span></td>'}).join('')+'</tr>').join('')+'</tbody></table></div></div>';
+ return '<div class="card"><h2>Indicadores do mês</h2><p class="sub">Preencha ao fim do mês, antes da revisão. Os automáticos vêm dos hábitos, dos pagamentos e da equipe.</p>'+monthTabs(mk,'im')+'</div><div class="grid2" style="margin-top:14px">'+rows+'</div><div style="margin-top:14px">'+tbl+'</div>'}
+
+/* ========== FINANÇAS ========== */
+function vFin(){const f=fin(),D=debts(),P=pays();const td=D.reduce((a,d)=>a+target(d),0),tp=D.reduce((a,d)=>a+paidBy(d.id),0);const ap=(f.res&&f.res.ap)||[];const rs=ap.reduce((a,x)=>a+money(x.v),0),rm=money(f.res&&f.res.meta);
+ const kp='<div class="grid"><div class="card kpi"><div class="big num">'+brl(Math.max(0,td-tp))+'</div><small>Saldo a pagar</small></div><div class="card kpi"><div class="big num">'+brl(tp)+'</div><small>Já pago ('+pct(td?tp/td:0)+'% do total)</small></div><div class="card kpi"><div class="big num">'+D.filter(d=>d.st==='quit').length+' / '+D.length+'</div><small>Dívidas quitadas</small></div><div class="card kpi"><div class="big num">'+brl(rs)+'</div><small>Reserva'+(rm?' (meta '+brl(rm)+')':'')+'</small></div></div>';
+ const mk0=mkey(TODAY);
+ const fs='<div class="grid">'+FASES.map(x=>{const dn=(f.fase||{})[x[0]];const cur=mk0>=x[3]&&mk0<=x[4];return '<div class="card fase '+(dn?'done':cur?'cur':'')+'"><div class="row sp"><span class="sm mut">'+x[1]+'</span>'+chk(dn,'data-a="fase" data-id="'+x[0]+'" aria-label="Fase concluída"')+'</div><h3>'+x[2]+'</h3>'+(cur&&!dn?'<span class="pill run">Fase atual</span>':dn?'<span class="pill ok">Concluída</span>':'')+'</div>'}).join('')+'</div>';
+ const dc=D.map(d=>{const pg=paidBy(d.id),tg=target(d);return '<div class="card"><div class="row sp"><div style="flex:1;min-width:180px">'+inp(d.c||'','class="gh" style="font-weight:600;font-size:17px" data-c="dfield" data-f="c" data-id="'+d.id+'" placeholder="Nome do credor" aria-label="Credor"')+'</div><div class="row">'+sel(DST,d.st||'map','data-c="dfield" data-f="st" data-id="'+d.id+'" aria-label="Situação"')+'<button class="btn x" type="button" data-a="ddel" data-id="'+d.id+'" aria-label="Excluir dívida">✕</button></div></div><div class="debt" style="margin-top:8px"><label class="f">Valor original'+inp(fin_(money(d.orig)),'data-c="dmoney" data-f="orig" data-id="'+d.id+'" inputmode="decimal"')+'</label><label class="f">Valor negociado'+inp(fin_(money(d.neg)),'data-c="dmoney" data-f="neg" data-id="'+d.id+'" inputmode="decimal" placeholder="se houver"')+'</label><label class="f">Parcela'+inp(fin_(money(d.parc)),'data-c="dmoney" data-f="parc" data-id="'+d.id+'" inputmode="decimal"')+'</label><label class="f">Dia do vencimento'+inp(d.venc||'','data-c="dfield" data-f="venc" data-id="'+d.id+'" inputmode="numeric"')+'</label><div><div class="sm mut">Saldo</div><b class="num">'+brl(Math.max(0,tg-pg))+'</b></div></div><div style="margin:8px 0 6px">'+bar(tg?100*pg/tg:0,'fin')+'</div>'+inp(d.obs||'','class="gh sm" data-c="dfield" data-f="obs" data-id="'+d.id+'" placeholder="Observações da negociação" aria-label="Observações"')+'</div>'}).join('');
+ const dbts='<div class="stack">'+(dc||'<div class="card"><p class="empty">Cadastre cada dívida e compromisso. Meta: mapear 100% até janeiro.</p></div>')+'</div><div class="addrow">'+inp('','id="nd" placeholder="Credor ou compromisso" aria-label="Novo credor"')+'<button class="btn pri" type="button" data-a="dadd">Adicionar dívida</button></div>';
+ const pl=P.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(p=>{const d=D.find(x=>x.id===p.d);return '<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="sm"><b>'+fdate(p.date)+'</b> · '+esc(d?d.c:'Sem dívida')+(p.ok===false?' · <span class="pill bad">atrasado</span>':'')+'</span><span class="row"><b class="num">'+brl(money(p.v))+'</b><button class="btn x" type="button" data-a="pdel" data-id="'+p.id+'" aria-label="Excluir pagamento">✕</button></span></div>'}).join('');
+ const payC='<div class="card"><h3>Pagamentos</h3>'+(D.length?'<div class="debt"><label class="f">Data'+inp(TODAY,'id="pd"','date')+'</label><label class="f">Dívida'+sel(D.map(d=>[d.id,d.c||'Sem nome']),D[0].id,'id="pc"')+'</label><label class="f">Valor'+inp('','id="pv" inputmode="decimal" placeholder="0,00"')+'</label><label class="row sm" style="align-self:end;min-height:38px"><input type="checkbox" id="pok" checked style="width:18px;height:18px"> Em dia</label><button class="btn pri" type="button" data-a="padd">Registrar</button></div>':'<p class="empty">Cadastre uma dívida para registrar pagamentos.</p>')+'<div style="margin-top:10px">'+(pl||'')+'</div></div>';
+ const mk=ui.bm,rows=(S['bud-'+mk]&&S['bud-'+mk].rows)||BUD_DEF();
+ const sum=(t,k)=>rows.filter(r=>r.t===t).reduce((a,r)=>a+money(r[k]),0);const sp=sum('r','pv')-sum('d','pv'),sr=sum('r','rl')-sum('d','rl');
+ const bl=t=>rows.filter(r=>r.t===t).map(r=>'<div class="bl">'+inp(r.c,'class="gh" data-c="bfield" data-f="c" data-id="'+r.id+'" aria-label="Categoria"')+inp(fin_(money(r.pv)),'data-c="bmoney" data-f="pv" data-id="'+r.id+'" inputmode="decimal" aria-label="Previsto" placeholder="previsto"')+inp(fin_(money(r.rl)),'data-c="bmoney" data-f="rl" data-id="'+r.id+'" inputmode="decimal" aria-label="Realizado" placeholder="realizado"')+'<button class="btn x" type="button" data-a="bdel" data-id="'+r.id+'" aria-label="Excluir linha">✕</button></div>').join('');
+ const bud='<div class="card"><h2>Orçamento do mês</h2><p class="sub">Pessoal e familiar, separado do empresarial. Registre o previsto no início do mês e o realizado ao longo dele.</p>'+monthTabs(mk,'bm')+'<div style="margin-top:12px"><div class="bl sm mut"><span>Receitas</span><span>Previsto</span><span>Realizado</span><span></span></div>'+bl('r')+'<div class="addrow"><button class="btn" type="button" data-a="badd" data-t="r">+ Receita</button></div><div class="bl sm mut" style="margin-top:14px"><span>Despesas</span><span>Previsto</span><span>Realizado</span><span></span></div>'+bl('d')+'<div class="addrow"><button class="btn" type="button" data-a="badd" data-t="d">+ Despesa</button><button class="btn" type="button" data-a="bcopy">Copiar do mês anterior</button></div></div><div class="grid" style="margin-top:14px"><div class="kpi"><small>Saldo previsto</small><b class="num" style="font-size:20px;color:var(--'+(sp>=0?'ok':'bad')+')">'+brl(sp)+'</b></div><div class="kpi"><small>Saldo realizado</small><b class="num" style="font-size:20px;color:var(--'+(sr>=0?'ok':'bad')+')">'+brl(sr)+'</b></div><div class="kpi"><small>Despesas realizadas / previstas</small><b class="num" style="font-size:20px">'+brl(sum('d','rl'))+' / '+brl(sum('d','pv'))+'</b></div></div></div>';
+ const apl=ap.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(a=>'<div class="row sp sm" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>'+fdate(a.date)+'</span><span class="row"><b class="num">'+brl(money(a.v))+'</b><button class="btn x" type="button" data-a="adel" data-id="'+a.id+'" aria-label="Excluir aporte">✕</button></span></div>').join('');
+ const resC='<div class="card"><h3>Reserva de emergência</h3><p class="sub">Comece com valores pequenos, sem comprometer os acordos de quitação.</p><div class="row"><b class="num" style="font-size:26px">'+brl(rs)+'</b><label class="f" style="flex:1;min-width:140px">Meta da reserva'+inp(fin_(rm),'data-c="rmeta" inputmode="decimal" placeholder="0,00"')+'</label></div><div style="margin:8px 0">'+bar(rm?100*rs/rm:0,'fin')+'</div><div class="debt"><label class="f">Data'+inp(TODAY,'id="ad"','date')+'</label><label class="f">Valor do aporte'+inp('','id="av" inputmode="decimal" placeholder="0,00"')+'</label><button class="btn pri" type="button" data-a="aadd">Registrar aporte</button></div><div style="margin-top:8px">'+apl+'</div></div>';
+ return kp+sec('Cronograma do ano','')+fs+sec('Dívidas e compromissos','Primeiro as despesas essenciais, depois a negociação sustentável. Não assuma parcela que não consiga pagar.')+dbts+'<div class="grid2" style="margin-top:14px">'+payC+resC+'</div>'+sec('Orçamento','')+bud}
+
+/* ========== GESTÃO ========== */
+function relatorio(){const g=gest(),mkNow=mkey(TODAY);const ctl=g.ctrl||{};const pd=CONTROLES.filter(c=>(ctl[c[0]]&&ctl[c[0]].st)==='3');
+ const L=[];L.push('RELATÓRIO EXECUTIVO DE GESTÃO, 2027 (rascunho)');L.push('Gerado em '+fdate(TODAY));L.push('');
+ L.push('1. CONTROLES ADMINISTRATIVOS');L.push(pd.length+' de '+CONTROLES.length+' padronizados.');CONTROLES.forEach(c=>{const s=(ctl[c[0]]&&ctl[c[0]].st)||'0';L.push('- '+c[1]+': '+CST.find(x=>x[0]===s)[1])});L.push('');
+ L.push('2. INDICADORES (média dos meses preenchidos)');IND.filter(i=>i.p==='prof').forEach(i=>{const vs=MONTHS.filter(m=>m>='2027-01'&&!futureM(m)).map(m=>indVal(i,m).v).filter(v=>v!=null);L.push('- '+i.t+': '+(vs.length?(Math.round(vs.reduce((a,b)=>a+b,0)/vs.length*10)/10)+' (meta '+metaOf(i,'2027-01')+')':'sem registros'))});L.push('');
+ const t=g.team||[];L.push('3. EQUIPE');L.push(t.length+' profissionais acompanhados.');if(t.length)L.push('Autonomia média: '+(t.reduce((a,p)=>a+(+p.a||0),0)/t.length).toFixed(1)+' de 5.');L.push('');
+ const port=(g.port||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));L.push('4. RESULTADOS E MELHORIAS');
+ PORT.forEach(tp=>{const l=port.filter(p=>p.tp===tp);if(l.length){L.push(tp+':');l.forEach(p=>L.push('- '+fdate(p.date)+': '+p.t+(money(p.v)?' ('+brl(money(p.v))+')':'')))}});if(!port.length)L.push('Sem registros no portfólio.');L.push('');
+ const eco=port.filter(p=>p.tp==='Economia gerada').reduce((a,p)=>a+money(p.v),0);L.push('5. ECONOMIA GERADA');L.push(brl(eco));L.push('');
+ L.push('6. PRÓXIMOS PASSOS');L.push('- ');return L.join('\n')}
+function vGest(){const g=gest(),ctl=g.ctrl||{},T=g.team||[],port=g.port||[];const mk0=mkey(TODAY);const gm=ui.gm;
+ const et='<div class="grid">'+ETAPAS.map(e=>{const cur=mk0>=e[1]&&mk0<=e[2];const past=mk0>e[2];return '<div class="card fase '+(cur?'cur':past?'done':'')+'"><div class="sm mut">'+MS[+e[1].slice(5)-1]+' a '+MS[+e[2].slice(5)-1]+'</div><h3>'+e[0]+'</h3><p class="sm" style="margin:0">'+e[3]+'</p>'+(cur?'<div style="margin-top:8px"><span class="pill run">Etapa atual</span></div>':'')+'</div>'}).join('')+'</div>';
+ const nPad=CONTROLES.filter(c=>(ctl[c[0]]&&ctl[c[0]].st)==='3').length;
+ const ct='<div class="card"><div class="row sp"><h2>Controles padronizados</h2><span class="pill '+(nPad===8?'ok':'')+'">'+nPad+' de 8</span></div><p class="sub">Não implante tudo de uma vez. Construa um modelo, teste, corrija e padronize. Meta: prioritários até junho.</p>'+CONTROLES.map(c=>{const o=ctl[c[0]]||{};return '<div class="goal" style="grid-template-columns:1fr 170px 150px;--c:var(--p-prof)"><div><b>'+c[1]+'</b><div class="sm mut">'+c[2]+'</div></div>'+sel(CST,o.st||'0','data-c="ctl" data-f="st" data-id="'+c[0]+'" aria-label="Situação de '+c[1]+'"')+inp(o.pz||'','data-c="ctl" data-f="pz" data-id="'+c[0]+'" aria-label="Prazo"','date')+'</div>'}).join('')+'</div>';
+ const tm='<div class="card"><h2>Minha equipe</h2><p class="sub">Responsabilidade clara, autonomia crescente e avaliação individual todo mês. Autonomia de 1 (depende de mim) a 5 (resolve sozinho).</p>'+monthTabs(gm,'gm')+'<div style="margin-top:10px">'+(T.length?T.map(p=>{const av=((g.aval||{})[gm]||{})[p.id];return '<div class="goal" style="grid-template-columns:1fr 1fr 110px auto 36px;--c:var(--p-prof)">'+inp(p.n,'class="gh" data-c="tfield" data-f="n" data-id="'+p.id+'" aria-label="Nome" style="font-weight:600"')+inp(p.o||'','class="gh" data-c="tfield" data-f="o" data-id="'+p.id+'" placeholder="Obra ou responsabilidade" aria-label="Obra"')+sel([['1','Autonomia 1'],['2','Autonomia 2'],['3','Autonomia 3'],['4','Autonomia 4'],['5','Autonomia 5']],p.a||'3','data-c="tfield" data-f="a" data-id="'+p.id+'" aria-label="Autonomia"')+'<label class="row sm" style="gap:6px">'+chk(av,'data-a="aval" data-id="'+p.id+'" aria-label="Avaliação individual feita em '+mlabel(gm)+'"')+'avaliado</label><button class="btn x" type="button" data-a="tdel" data-id="'+p.id+'" aria-label="Remover">✕</button></div>'}).join(''):'<p class="empty">Cadastre os administrativos da equipe.</p>')+'</div><div class="addrow">'+inp('','id="nt" placeholder="Nome do profissional" aria-label="Novo profissional"')+'<button class="btn" type="button" data-a="tadd">Adicionar</button></div></div>';
+ const pf='<div class="card"><h2>Portfólio de resultados</h2><p class="sub">Registre o que sua gestão produz, não só o que a equipe faz. Este histórico vira o relatório para a liderança.</p><div class="debt"><label class="f">Data'+inp(TODAY,'id="pfd"','date')+'</label><label class="f">Tipo'+sel(PORT,'Resultado','id="pft"')+'</label><label class="f w2">O que aconteceu'+inp('','id="pfx" placeholder="Ex.: padronizei o lançamento de notas nas obras X e Y"')+'</label><label class="f">Valor (R$), se houver'+inp('','id="pfv" inputmode="decimal"')+'</label><button class="btn pri" type="button" data-a="pfadd">Registrar</button></div><div style="margin-top:10px">'+(port.length?port.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,25).map(p=>'<div class="ev"><div class="h"><span class="pill">'+esc(p.tp)+'</span><span>'+fdate(p.date)+'</span>'+(money(p.v)?'<b class="num">'+brl(money(p.v))+'</b>':'')+'<button class="btn x" type="button" data-a="pfdel" data-id="'+p.id+'" aria-label="Excluir" style="margin-left:auto">✕</button></div><div>'+esc(p.t)+'</div></div>').join(''):'<p class="empty">Nenhum resultado registrado ainda.</p>')+'</div></div>';
+ const rl='<div class="card"><h2>Relatório executivo</h2><p class="sub">Meta: apresentá-lo até setembro de 2027, com indicadores, resultados, economia gerada, processos melhorados e desenvolvimento da equipe.</p><div class="row" style="margin-bottom:8px"><button class="btn pri" type="button" data-a="relGen">Gerar rascunho com meus dados</button><button class="btn" type="button" data-a="relCopy">Copiar</button></div>'+ta(g.rel||'','data-c="rel" style="min-height:260px;font-family:var(--fm);font-size:13px" aria-label="Relatório executivo" placeholder="Toque em Gerar rascunho para montar o relatório a partir dos seus registros."')+'</div>';
+ return sec('Caminho até a gerência','quatro etapas ao longo do ano')+et+'<div class="stack" style="margin-top:14px">'+ct+tm+'<div class="grid2">'+pf+rl+'</div></div>'}
+
+/* ========== REVISÃO ========== */
+function revText(mk){const r=rev(),c=(r.chk||{})[mk]||{},n=(r.note||{})[mk]||{};const tot=REV.reduce((a,g)=>a+g[2].length,0),dn=REV.reduce((a,g)=>a+g[2].filter(x=>c[x[0]]).length,0);const L=['MINHA AVALIAÇÃO, '+mlabel(mk).toUpperCase(),'Compromissos cumpridos: '+dn+' de '+tot+' ('+pct(dn/tot)+'%)',''];REV.forEach(g=>{L.push(g[1]);g[2].forEach(x=>L.push((c[x[0]]?'[x] ':'[ ] ')+x[1]))});L.push('');L.push('Principal conquista do mês: '+(n.c||''));L.push('O que preciso melhorar no próximo mês: '+(n.m||''));if(n.n)L.push('Nota do mês: '+n.n+' de 10');return L.join('\n')}
+function vRev(){const mk=ui.rm,r=rev(),c=(r.chk||{})[mk]||{},n=(r.note||{})[mk]||{};const tot=REV.reduce((a,g)=>a+g[2].length,0),dn=REV.reduce((a,g)=>a+g[2].filter(x=>c[x[0]]).length,0);
+ const ad=monthAdh(mk);const okN=IND.filter(i=>{const v=indVal(i,mk).v;return indSt(i,mk,v)==='ok'}).length,wm=IND.filter(i=>i.meta!=null).length;
+ const head='<div class="card"><h2>Revisão mensal</h2><p class="sub">Sugestão: reserve o último domingo do mês ('+fdate(lastSunday(mk))+' para '+MES[+mk.slice(5)-1]+').</p>'+monthTabs(mk,'rm')+'<div class="grid" style="margin-top:14px"><div class="kpi"><div class="big num">'+dn+'/'+tot+'</div><small>compromissos cumpridos ('+pct(dn/tot)+'%)</small></div><div class="kpi"><div class="big num">'+(ad==null?'—':pct(ad)+'%')+'</div><small>média dos hábitos diários</small></div><div class="kpi"><div class="big num">'+okN+'/'+wm+'</div><small>indicadores na meta</small></div><div class="kpi"><div class="big num">'+monthCount(mk,'exerc')+'/12</div><small>exercícios no mês</small></div></div></div>';
+ const ck=REV.map(g=>'<div class="card pc" style="--c:var(--p-'+g[0]+')"><h3>'+g[1]+'</h3>'+g[2].map(x=>'<div class="hab'+(c[x[0]]?' done':'')+'">'+chk(c[x[0]],'data-a="rchk" data-id="'+x[0]+'" aria-label="'+esc(x[1])+'"',g[0])+'<div class="t"><span>'+esc(x[1])+'</span></div></div>').join('')+'</div>').join('');
+ const nt='<div class="card"><h3>Fechamento do mês</h3><label class="f">Principal conquista do mês'+ta(n.c||'','data-c="rnote" data-f="c"')+'</label><label class="f" style="margin-top:10px">O que preciso melhorar no próximo mês?'+ta(n.m||'','data-c="rnote" data-f="m"')+'</label><label class="f" style="margin-top:10px">Nota do mês, de 0 a 10'+sel([['','—']].concat([0,1,2,3,4,5,6,7,8,9,10].map(x=>[String(x),String(x)])),n.n==null?'':n.n,'data-c="rnote" data-f="n"')+'</label><div style="margin-top:12px" class="row"><button class="btn pri" type="button" data-a="revCopy">Copiar minha avaliação</button></div></div>';
+ const q=Math.floor((+mk.slice(5)-1)/3)+1;const qk='q'+q;const tr=(r.tri||{})[qk]||{};
+ const tri='<div class="card"><h2>Balanço do trimestre</h2><p class="sub">Revise o projeto inteiro a cada trimestre. Trimestre '+q+' de 2027 (selecione um mês dele acima para ver outro).</p><div class="grid"><label class="f">O que funcionou'+ta(tr.a||'','data-c="tri" data-q="'+qk+'" data-f="a" style="min-height:110px"')+'</label><label class="f">O que preciso ajustar'+ta(tr.b||'','data-c="tri" data-q="'+qk+'" data-f="b" style="min-height:110px"')+'</label><label class="f">Prioridades do próximo trimestre'+ta(tr.c||'','data-c="tri" data-q="'+qk+'" data-f="c" style="min-height:110px"')+'</label></div></div>';
+ return head+'<div class="grid" style="margin-top:14px">'+ck+'</div><div class="grid2" style="margin-top:14px">'+nt+tri+'</div>'}
+
+/* ========== CONQUISTAS ========== */
+function vConq(){const it=(conq().items||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));const vis=conq().vis||{};
+ const add='<div class="card"><h2>Minhas conquistas</h2><p class="sub">Reconhecer o que já foi vencido também faz parte do projeto.</p><div class="debt"><label class="f">Data'+inp(TODAY,'id="cd"','date')+'</label><label class="f">Pilar'+sel(PIL.map(p=>[p.id,p.s]),'prof','id="cp"')+'</label><label class="f w2">Conquista'+inp('','id="ct" placeholder="O que eu consegui?"')+'</label><button class="btn pri" type="button" data-a="cadd">Registrar</button></div><div style="margin-top:10px">'+(it.length?it.map(x=>'<div class="ev"><div class="h">'+pchip(x.p)+'<span>'+fdate(x.date)+'</span><button class="btn x" type="button" data-a="cdel" data-id="'+x.id+'" aria-label="Excluir" style="margin-left:auto">✕</button></div><div>'+esc(x.t)+'</div></div>').join(''):'<p class="empty">Suas conquistas aparecem aqui.</p>')+'</div></div>';
+ const v='<div class="card"><h2>Onde quero chegar em 31/12/2027</h2><p class="sub">Edite com as suas palavras. Releia no começo de cada trimestre.</p>'+PIL.map(p=>'<label class="f" style="margin-bottom:10px"><span class="chip" style="--c:var(--p-'+p.id+')"><i></i>'+esc(p.s)+'</span>'+ta(vis[p.id]!=null?vis[p.id]:VIS[p.id],'data-c="vis" data-id="'+p.id+'"')+'</label>').join('')+'</div>';
+ const dec='<div class="card"><h2>Meu compromisso para 2027</h2><div class="decl quote"><p>Em 2027, decido assumir o controle da minha história.</p><p>Não quero apenas trabalhar mais, quero trabalhar melhor. Não quero apenas ganhar dinheiro, quero construir estabilidade. Não quero apenas liderar uma equipe, quero desenvolver pessoas e deixar um legado profissional.</p><p>Quero ser um marido mais presente, um pai mais participativo, um profissional mais preparado e um homem cada vez mais próximo de Deus.</p><p>Não vou permitir que os erros do passado determinem meu futuro. Vou aprender com as dificuldades, organizar minha vida, cumprir meus compromissos e trabalhar com disciplina para alcançar meus objetivos.</p><p>Sei que nem todos os dias serão fáceis, mas não vou desistir dos meus sonhos.</p><p style="color:var(--acc)">Deus à frente, disciplina no caminho e coragem para vencer. 2027 será o ano da minha virada.</p></div></div>';
+ const rg='<div class="card"><h2>As regras que não negocio</h2><ol style="margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px">'+REGRAS.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol></div>';
+ return '<div class="grid2">'+add+v+'</div><div class="grid2" style="margin-top:14px">'+dec+rg+'</div>'}
+
+const VIEWS={painel:vPainel,hoje:vHoje,semana:vSemana,metas:vMetas,ind:vInd,fin:vFin,gest:vGest,rev:vRev,conq:vConq};
+const TABS=[['painel','Painel'],['hoje','Hoje'],['semana','Semana'],['metas','Metas'],['ind','Indicadores'],['fin','Finanças'],['gest','Gestão'],['rev','Revisão'],['conq','Conquistas']];
+const ui={tab:'painel',day:TODAY,wk:mondayOf(TODAY),pf:'all',im:defMonth(),bm:defMonth(),rm:defMonth(),gm:defMonth()};
+let keepFocus=true,rq=0;
+
+/* ========== renderização ========== */
+function draw(){rq=0;const main=$('#main');const q='input,select,textarea,button';const ae=document.activeElement;const list=[].slice.call(main.querySelectorAll(q));const idx=keepFocus&&main.contains(ae)?list.indexOf(ae):-1;const sy=window.scrollY;
+ $('#nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>').join('');
+ main.innerHTML=VIEWS[ui.tab]();
+ if(idx>=0){const nl=main.querySelectorAll(q);if(nl[idx]){try{nl[idx].focus({preventScroll:true})}catch(e){}}}
+ window.scrollTo(0,sy);keepFocus=true;setStatus();renderModal()}
+function renderSoon(keep){if(keep===false)keepFocus=false;if(rq)return;rq=setTimeout(draw,0)}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
+function renderModal(){const m=ui.modal,el=$('#modal');if(!m){el.innerHTML='';return}
+ let h='';
+ if(m.t==='text')h='<h3>'+esc(m.title)+'</h3><textarea id="mtext" style="min-height:220px;font-family:var(--fm);font-size:12px" readonly>'+esc(m.text)+'</textarea><div class="row" style="margin-top:12px"><button class="btn pri" type="button" data-a="mclose">Fechar</button></div>';
+ if(m.t==='backup')h='<h3>Backup dos seus dados</h3><p class="sub">'+(mode==='local'?'Neste momento os dados ficam só neste navegador. Baixe um backup com frequência.':'Seus dados são salvos na sua conta. O backup é uma cópia extra, em arquivo.')+'</p><div class="row"><button class="btn pri" type="button" data-a="bkSave">Baixar arquivo de backup</button><button class="btn" type="button" data-a="bkCopy">Copiar como texto</button></div><div style="margin-top:14px"><label class="f">Restaurar de um arquivo de backup<input type="file" id="bkfile" accept=".json,application/json" data-c="bkfile"></label></div><div class="row" style="margin-top:14px"><button class="btn" type="button" data-a="mclose">Fechar</button></div>';
+ if(m.t==='confirm')h='<h3>Restaurar backup?</h3><p>Os dados atuais serão substituídos pelos do arquivo ('+m.n+' blocos de registros). Esta ação não pode ser desfeita.</p><div class="row"><button class="btn pri" type="button" data-a="bkGo">Substituir meus dados</button><button class="btn" type="button" data-a="mclose">Cancelar</button></div>';
+ el.innerHTML='<div class="modal" data-a="mbg"><div class="box" role="dialog" aria-modal="true">'+h+'</div></div>';
+ const t=$('#mtext');if(t){t.focus();t.select()}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){ui.modal={t:'text',title:'Copie o texto abaixo',text:t};renderModal()}}
+
+/* ========== ações (cliques) ========== */
+const A={
+ tab(el){ui.tab=el.dataset.v;keepFocus=false;draw();window.scrollTo(0,0)},
+ dayShift(el){ui.day=addDays(ui.day,+el.dataset.n);renderSoon(false)},dayToday(){ui.day=TODAY;renderSoon(false)},
+ hab(el){const id=el.dataset.id;setDay(el.dataset.date,r=>{r.h=r.h||{};if(r.h[id])delete r.h[id];else r.h[id]=1})},
+ priDone(el){const i=+el.dataset.i;setDay(ui.day,r=>{r.p=r.p||[{t:'',d:0},{t:'',d:0},{t:'',d:0}];r.p[i].d=r.p[i].d?0:1})},
+ energia(el){const n=+el.dataset.n;setDay(ui.day,r=>{r.e=r.e===n?0:n})},
+ vitConq(){const v=dayRec(ui.day).v;if(!v)return;mutConq(o=>{o.items.push({id:uid(),date:ui.day,p:'prof',t:v})});toast('Guardado nas conquistas')},
+ wkShift(el){ui.wk=addDays(ui.wk,+el.dataset.n);renderSoon(false)},wkToday(){ui.wk=mondayOf(TODAY);renderSoon(false)},
+ wkc(el){const id=el.dataset.id,w=ui.wk;mut('d-'+mkey(w),o=>{o.w=o.w||{};const r=o.w[w]=o.w[w]||{};r.c=r.c||{};if(r.c[id])delete r.c[id];else r.c[id]=1})},
+ pf(el){ui.pf=el.dataset.v;renderSoon(false)},
+ gdel(el){setGoals(l=>{const i=l.findIndex(g=>g.id===el.dataset.id);if(i>=0)l.splice(i,1)})},
+ gadd(el){const p=el.dataset.p,i=$('#ng-'+p);const t=i.value.trim();if(!t)return;setGoals(l=>l.push({id:'g'+uid(),p,t,prog:0,st:'nao',prazo:''}))},
+ ann(el){const id=el.dataset.id,n=+el.dataset.n;mutCfg(o=>{o.ann[id]=Math.max(0,(o.ann[id]||0)+n)})},
+ jan(el){const i=el.dataset.i;mutCfg(o=>{if(o.jan[i])delete o.jan[i];else o.jan[i]=1})},
+ im(el){ui.im=el.dataset.v;renderSoon(false)},
+ indBool(el){const id=el.dataset.id,mk=ui.im;mutRev(o=>{o.ind[mk]=o.ind[mk]||{};o.ind[mk][id]=o.ind[mk][id]?0:1})},
+ bm(el){ui.bm=el.dataset.v;renderSoon(false)},
+ fase(el){const id=el.dataset.id;mutFin(o=>{if(o.fase[id])delete o.fase[id];else o.fase[id]=1})},
+ dadd(){const i=$('#nd');const t=i.value.trim();if(!t)return;mutFin(o=>o.debts.push({id:'d'+uid(),c:t,orig:0,neg:0,parc:0,venc:'',st:'map',obs:''}))},
+ ddel(el){mutFin(o=>{o.debts=o.debts.filter(d=>d.id!==el.dataset.id);o.pays=o.pays.filter(p=>p.d!==el.dataset.id)})},
+ padd(){const v=money($('#pv').value);if(!v)return;const d=$('#pc').value,date=$('#pd').value||TODAY,ok=$('#pok').checked;mutFin(o=>o.pays.push({id:'p'+uid(),d,date,v,ok}))},
+ pdel(el){mutFin(o=>{o.pays=o.pays.filter(p=>p.id!==el.dataset.id)})},
+ aadd(){const v=money($('#av').value);if(!v)return;const date=$('#ad').value||TODAY;mutFin(o=>o.res.ap.push({id:'a'+uid(),date,v}))},
+ adel(el){mutFin(o=>{o.res.ap=o.res.ap.filter(a=>a.id!==el.dataset.id)})},
+ badd(el){const t=el.dataset.t,mk=ui.bm;mut('bud-'+mk,o=>{if(!o.rows)o.rows=BUD_DEF();o.rows.push({id:'b'+uid(),t,c:t==='r'?'Nova receita':'Nova despesa',pv:0,rl:0})})},
+ bdel(el){const mk=ui.bm;mut('bud-'+mk,o=>{if(!o.rows)o.rows=BUD_DEF();o.rows=o.rows.filter(r=>r.id!==el.dataset.id)})},
+ bcopy(){const mk=ui.bm,pm=prevM(mk);const src=(S['bud-'+pm]&&S['bud-'+pm].rows)||BUD_DEF();mut('bud-'+mk,o=>{o.rows=src.map(r=>({id:'b'+uid(),t:r.t,c:r.c,pv:r.pv,rl:0}))});toast('Estrutura copiada de '+mshort(pm))},
+ gm(el){ui.gm=el.dataset.v;renderSoon(false)},
+ aval(el){const id=el.dataset.id,mk=ui.gm;mutGest(o=>{o.aval[mk]=o.aval[mk]||{};if(o.aval[mk][id])delete o.aval[mk][id];else o.aval[mk][id]=1})},
+ tadd(){const i=$('#nt');const t=i.value.trim();if(!t)return;mutGest(o=>o.team.push({id:'t'+uid(),n:t,o:'',a:3}))},
+ tdel(el){mutGest(o=>{o.team=o.team.filter(p=>p.id!==el.dataset.id)})},
+ pfadd(){const t=$('#pfx').value.trim();if(!t)return;const d=$('#pfd').value||TODAY,tp=$('#pft').value,v=money($('#pfv').value);mutGest(o=>o.port.push({id:'r'+uid(),date:d,tp,t,v}))},
+ pfdel(el){mutGest(o=>{o.port=o.port.filter(p=>p.id!==el.dataset.id)})},
+ relGen(){const t=relatorio();mutGest(o=>{o.rel=t})},relCopy(){copyText(gest().rel||relatorio())},
+ rm(el){ui.rm=el.dataset.v;renderSoon(false)},
+ rchk(el){const id=el.dataset.id,mk=ui.rm;mutRev(o=>{o.chk[mk]=o.chk[mk]||{};if(o.chk[mk][id])delete o.chk[mk][id];else o.chk[mk][id]=1})},
+ revCopy(){copyText(revText(ui.rm))},
+ cadd(){const t=$('#ct').value.trim();if(!t)return;const d=$('#cd').value||TODAY,p=$('#cp').value;mutConq(o=>o.items.push({id:'c'+uid(),date:d,p,t}))},
+ cdel(el){mutConq(o=>{o.items=o.items.filter(x=>x.id!==el.dataset.id)})},
+ backup(){ui.modal={t:'backup'};renderModal()},
+ mclose(){ui.modal=null;renderModal()},
+ mbg(el,e){if(e.target===el){ui.modal=null;renderModal()}},
+ bkSave(){const txt=JSON.stringify({app:'pv27',v:1,data:S});if(!DL){copyText(txt);return}DL.save({filename:'projeto-vida-2027-backup.json',data:txt}).then(()=>toast('Backup baixado')).catch(e=>{if(!e||e.code!=='declined')toast('Não foi possível baixar. Use Copiar como texto.')})},
+ bkCopy(){copyText(JSON.stringify({app:'pv27',v:1,data:S}))},
+ bkGo(){const d=ui.pending;if(!d)return;S=d;Object.keys(S).forEach(persist);ui.modal=null;ui.pending=null;draw();toast('Backup restaurado')}
+};
+/* ========== ações (edição de campos) ========== */
+const C={
+ pri(el){const i=+el.dataset.i;setDay(ui.day,r=>{r.p=r.p||[{t:'',d:0},{t:'',d:0},{t:'',d:0}];r.p[i].t=el.value})},
+ dtxt(el){setDay(ui.day,r=>{r[el.dataset.f]=el.value})},
+ wkt(el){const w=ui.wk;mut('d-'+mkey(w),o=>{o.w=o.w||{};const r=o.w[w]=o.w[w]||{};r[el.dataset.f]=el.value})},
+ gtitle(el){const t=el.value.trim();if(!t)return renderSoon();setGoals(l=>{const g=l.find(x=>x.id===el.dataset.id);if(g)g.t=t})},
+ gst(el){setGoals(l=>{const g=l.find(x=>x.id===el.dataset.id);if(!g)return;g.st=el.value;if(g.st==='ok')g.prog=100;else if(g.st==='nao')g.prog=0;else if(g.prog===0||g.prog===100)g.prog=50})},
+ gprog(el){setGoals(l=>{const g=l.find(x=>x.id===el.dataset.id);if(!g)return;g.prog=+el.value;g.st=g.prog>=100?'ok':g.prog>0?'and':'nao'})},
+ gprazo(el){setGoals(l=>{const g=l.find(x=>x.id===el.dataset.id);if(g)g.prazo=el.value})},
+ indv(el){const id=el.dataset.id,mk=ui.im;const raw=el.value.trim();mutRev(o=>{o.ind[mk]=o.ind[mk]||{};if(raw==='')delete o.ind[mk][id];else o.ind[mk][id]=el.dataset.m?money(raw):money(raw)})},
+ dfield(el){const f=el.dataset.f;mutFin(o=>{const d=o.debts.find(x=>x.id===el.dataset.id);if(d)d[f]=el.value})},
+ dmoney(el){const f=el.dataset.f;mutFin(o=>{const d=o.debts.find(x=>x.id===el.dataset.id);if(d)d[f]=money(el.value)})},
+ rmeta(el){mutFin(o=>{o.res.meta=money(el.value)})},
+ bfield(el){const mk=ui.bm;mut('bud-'+mk,o=>{if(!o.rows)o.rows=BUD_DEF();const r=o.rows.find(x=>x.id===el.dataset.id);if(r)r[el.dataset.f]=el.value})},
+ bmoney(el){const mk=ui.bm;mut('bud-'+mk,o=>{if(!o.rows)o.rows=BUD_DEF();const r=o.rows.find(x=>x.id===el.dataset.id);if(r)r[el.dataset.f]=money(el.value)})},
+ ctl(el){mutGest(o=>{o.ctrl[el.dataset.id]=o.ctrl[el.dataset.id]||{};o.ctrl[el.dataset.id][el.dataset.f]=el.value})},
+ tfield(el){mutGest(o=>{const p=o.team.find(x=>x.id===el.dataset.id);if(p)p[el.dataset.f]=el.dataset.f==='a'?+el.value:el.value})},
+ rel(el){mutGest(o=>{o.rel=el.value})},
+ rnote(el){const mk=ui.rm;mutRev(o=>{o.note[mk]=o.note[mk]||{};o.note[mk][el.dataset.f]=el.value})},
+ tri(el){const q=el.dataset.q;mutRev(o=>{o.tri[q]=o.tri[q]||{};o.tri[q][el.dataset.f]=el.value})},
+ vis(el){mutConq(o=>{o.vis[el.dataset.id]=el.value})},
+ bkfile(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='pv27'||typeof j.data!=='object')throw 0;ui.pending=j.data;ui.modal={t:'confirm',n:Object.keys(j.data).length};renderModal()}catch(e){toast('Arquivo de backup inválido')}};r.readAsText(f)}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f)f(el,e)});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(!el)return;const f=C[el.dataset.c];if(f)f(el,e)});
+
+/* ========== inicialização ========== */
+function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('pv27:')===0){try{S[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}}catch(e){}}
+async function boot(){
+ const ready=(async()=>{if(!window.claude||!window.claude.use)return null;
+  const r=await Promise.all([window.claude.use('user'),window.claude.use('db')]);const user=r[0],db=r[1];if(!db||!user)return null;
+  const id=await user.id();if(!id)return null;const col=db.collection('data/users/'+id);const snap=await col.get();return{col,snap}})().catch(()=>null);
+ const res=await Promise.race([ready,new Promise(ok=>setTimeout(()=>ok('timeout'),9000))]);
+ if(res&&res!=='timeout'){dbc=res.col;res.snap.docs.forEach(s=>{S[s.id]=clone(s.data())});mode='ok'}else{mode='local';loadLocal()}
+ draw();
+ try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+}
+boot();
+})();
+</script>
+</body>
+</html>

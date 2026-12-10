@@ -6,7 +6,7 @@ service cloud.firestore {
     match /usuarios/{uid}/{colecao}/{id} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
-        && colecao in ['viagens', 'centros'];
+        && colecao in ['viagens', 'centros', 'painel'];
     }
   }
 }

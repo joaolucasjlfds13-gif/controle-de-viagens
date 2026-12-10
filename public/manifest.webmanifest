@@ -1,7 +1,7 @@
 {
-  "name": "Controle de Viagens",
-  "short_name": "Viagens",
-  "description": "Registro de viagens com km rodados, litros, consumo e gastos de combustível.",
+  "name": "Painel de Vida 2027 e Controle de Viagens",
+  "short_name": "Painel 2027",
+  "description": "Painel de Vida 2027 (hábitos, metas, finanças, gestão) e controle de viagens com consumo e gastos de combustível.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./",
