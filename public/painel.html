@@ -232,66 +232,49 @@ const defMonth=()=>{const m=mkey(TODAY);return MONTHS.includes(m)?m:(m<MONTHS[0]
 const prevM=mk=>{const a=mk.split('-').map(Number);const d=new Date(a[0],a[1]-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 
 /* ========== constantes do projeto ========== */
-const PIL=[
- {id:'prof',n:'Crescimento profissional',s:'Profissional',obj:'Preparar-se e construir resultados para alcançar uma posição de gerência.'},
- {id:'fin',n:'Recuperação financeira',s:'Financeiro',obj:'Quitar ou reduzir significativamente as dívidas e iniciar a construção de patrimônio.'},
- {id:'saude',n:'Saúde e equilíbrio emocional',s:'Saúde',obj:'Ter mais disposição, saúde e qualidade de vida.'},
- {id:'familia',n:'Família e casamento',s:'Família',obj:'Estar mais presente e fortalecer o relacionamento com Bruna e os filhos.'},
- {id:'fe',n:'Fé e desenvolvimento pessoal',s:'Fé e crescimento',obj:'Fortalecer a espiritualidade e desenvolver maturidade emocional e intelectual.'}];
-const PM={};PIL.forEach(p=>PM[p.id]=p);
-const HAB=[
- {id:'oracao',t:'Oração e reflexão',p:'fe'},
+// Modelo genérico. Os textos pessoais ficam na conta (S.modelo) e substituem estes ao abrir o Painel.
+let PIL=[
+ {id:'prof',n:'Crescimento profissional',s:'Profissional',obj:'Construir resultados e evoluir na carreira.'},
+ {id:'fin',n:'Organização financeira',s:'Financeiro',obj:'Controlar o orçamento e fortalecer as finanças.'},
+ {id:'saude',n:'Saúde e bem-estar',s:'Saúde',obj:'Ter mais disposição, saúde e qualidade de vida.'},
+ {id:'familia',n:'Família e relacionamentos',s:'Família',obj:'Estar presente e cuidar das pessoas importantes.'},
+ {id:'fe',n:'Desenvolvimento pessoal',s:'Pessoal',obj:'Crescer em maturidade emocional e intelectual.'}];
+let PM={};
+let HAB=[
+ {id:'oracao',t:'Momento de reflexão',p:'fe'},
  {id:'plano',t:'Planejei o dia e defini as prioridades',p:'prof'},
- {id:'delegar',t:'Deleguei e acompanhei entregas, sem centralizar',p:'prof'},
+ {id:'delegar',t:'Deleguei e acompanhei entregas',p:'prof'},
  {id:'exerc',t:'Exercício físico',p:'saude',h:'Meta: 3 vezes por semana'},
  {id:'alim',t:'Alimentação equilibrada',p:'saude'},
  {id:'sono',t:'Cuidei do sono e do descanso',p:'saude'},
- {id:'familia',t:'Tempo de qualidade com Bruna e os filhos',p:'familia'},
- {id:'limite',t:'Não levei o trabalho para dentro de casa',p:'familia'},
+ {id:'familia',t:'Tempo de qualidade com a família',p:'familia'},
+ {id:'limite',t:'Separei trabalho e vida pessoal',p:'familia'},
  {id:'gasto',t:'Gastei só o que estava planejado',p:'fin'},
  {id:'leitura',t:'Leitura ou estudo de 15 minutos',p:'fe'}];
-const FOCO=['Fé, descanso e planejamento pessoal','Planejar a semana e alinhar a equipe','Acompanhar indicadores e processos','Desenvolvimento profissional e exercícios','Acompanhar pendências e resultados','Fechar entregas e avaliar a semana','Família, lazer e atividade física'];
-const MIS=[['Diagnóstico','Organizar finanças, rotina e processos'],['Planejamento','Definir metas, responsabilidades e indicadores'],['Organização','Implantar controles administrativos prioritários'],['Desenvolvimento','Iniciar capacitação em liderança'],['Gestão','Avaliar equipe e melhorar processos'],['Primeira avaliação','Revisar resultados do semestre'],['Evolução','Ampliar autonomia da equipe'],['Consolidação','Fortalecer indicadores e reduzir pendências'],['Crescimento','Apresentar resultados à liderança'],['Estabilidade','Avaliar evolução financeira e pessoal'],['Consolidação','Preparar fechamento dos resultados anuais'],['Avaliação','Fechar 2027 e planejar 2028']];
-const REGRAS=['Não abandonar meus objetivos diante das dificuldades.','Não assumir responsabilidades que posso delegar.','Não misturar problemas profissionais com minha vida familiar.','Não gastar dinheiro sem planejamento.','Não fazer novas dívidas por impulso.','Não negligenciar minha saúde.','Não deixar de valorizar minha esposa e meus filhos.','Não deixar minha fé em segundo plano.','Não medir meu sucesso apenas pelo reconhecimento dos outros.','Não terminar 2027 sendo a mesma pessoa que começou o ano.'];
-const SEED_GOALS=(()=>{const g=[];const add=(p,t,prazo)=>g.push({id:'g'+(g.length+1),p,t,prog:0,st:'nao',prazo:prazo||''});
- add('prof','Implantar os controles administrativos prioritários','2027-06-30');
- add('prof','Definir e acompanhar os indicadores das obras','2027-03-31');
- add('prof','Avaliação individual mensal com 100% da equipe');
- add('prof','Fazer 2 cursos de gestão ou liderança','2027-12-31');
- add('prof','Entregar o relatório executivo da minha gestão','2027-09-30');
- add('prof','Alinhar com a liderança os próximos passos de carreira','2027-12-31');
- add('fin','Mapear 100% das dívidas e compromissos','2027-01-31');
- add('fin','Criar o orçamento mensal pessoal e familiar','2027-01-31');
- add('fin','Definir o plano de negociação com os credores','2027-03-31');
- add('fin','Separar completamente finanças pessoais e empresariais','2027-03-31');
- add('fin','Manter 100% dos pagamentos negociados em dia');
- add('fin','Zero novas dívidas não planejadas');
- add('fin','Iniciar a reserva de emergência','2027-12-31');
- add('saude','Exercícios 3 vezes por semana (12 por mês)');
- add('saude','Melhorar a alimentação de forma progressiva');
- add('saude','Acompanhar a rotina de sono');
- add('saude','Reservar 1 momento de descanso por semana');
- add('saude','Fazer 1 avaliação de saúde preventiva no ano','2027-12-31');
- add('familia','1 programação especial por mês com Bruna');
+let FOCO=['Descanso e planejamento pessoal','Planejar a semana','Acompanhar indicadores','Desenvolvimento e exercícios','Acompanhar pendências','Fechar entregas da semana','Família, lazer e atividade física'];
+let MIS=[['Diagnóstico','Organizar rotina e prioridades'],['Planejamento','Definir metas e indicadores'],['Organização','Implantar os controles prioritários'],['Desenvolvimento','Investir em capacitação'],['Ajustes','Revisar processos'],['Primeira avaliação','Revisar o semestre'],['Evolução','Ampliar resultados'],['Consolidação','Fortalecer o que funcionou'],['Crescimento','Apresentar resultados'],['Estabilidade','Avaliar a evolução'],['Consolidação','Preparar o fechamento do ano'],['Avaliação','Fechar o ano e planejar o próximo']];
+let REGRAS=['Não abandonar meus objetivos diante das dificuldades.','Não gastar dinheiro sem planejamento.','Não negligenciar minha saúde.','Não assumir o que posso delegar.','Não terminar o ano sendo a mesma pessoa que começou.'];
+let SEED_GOALS=(()=>{const g=[];const add=(p,t,prazo)=>g.push({id:'g'+(g.length+1),p,t,prog:0,st:'nao',prazo:prazo||''});
+ add('prof','Definir e acompanhar meus indicadores','2027-03-31');
+ add('fin','Criar o orçamento mensal','2027-01-31');
+ add('saude','Exercícios 3 vezes por semana');
  add('familia','2 atividades em família por mês');
- add('familia','Planejar e realizar uma viagem em família','2027-12-31');
- add('familia','1 momento por semana sem celular e sem trabalho');
- add('fe','Oração e reflexão todos os dias');
  add('fe','Ler 6 livros no ano','2027-12-31');
- add('fe','Fazer 2 cursos de desenvolvimento pessoal','2027-12-31');
- add('fe','Avaliação pessoal mensal');
  return g})();
-const ANN=[{id:'livros',t:'Livros lidos',meta:6},{id:'cursoG',t:'Cursos de gestão ou liderança',meta:2},{id:'cursoP',t:'Cursos de desenvolvimento pessoal',meta:2},{id:'viagem',t:'Viagem em família',meta:1},{id:'saudeprev',t:'Avaliação de saúde preventiva',meta:1}];
-const JAN=['Organizar todos os meus compromissos financeiros.','Construir meu orçamento pessoal e familiar.','Definir a rotina de exercícios físicos.','Estabelecer momentos exclusivos com Bruna e meus filhos.','Mapear as principais dificuldades da equipe administrativa.','Definir os indicadores de desempenho das obras.','Escolher o primeiro curso de liderança.','Estabelecer minha rotina diária de oração e reflexão.','Definir as três principais metas profissionais do ano.','Registrar minhas metas e compromissos em um único painel (este aqui).'];
+let ANN=[{id:'livros',t:'Livros lidos',meta:6},{id:'cursoG',t:'Cursos concluídos',meta:2}];
+let JAN=['Organizar meus compromissos financeiros.','Construir meu orçamento.','Definir a rotina de exercícios.','Definir as três principais metas do ano.','Registrar metas e compromissos neste painel.'];
 const CONTROLES=[['nf','Notas fiscais','Recebimento, registro e lançamento'],['rcoc','RC/OC','Solicitação, aprovação e acompanhamento'],['colab','Colaboradores','Admissões, demissões e movimentações'],['equip','Equipamentos','Controle, localização e responsabilidade'],['veic','Veículos','Utilização, manutenção e documentação'],['comb','Combustível','Consumo e acompanhamento'],['alim','Alimentação','Controle de despesas e contratos'],['contr','Contratos','Vigências, reajustes e pendências']];
 const CST=[['0','Não iniciado'],['1','Mapeando o processo'],['2','Modelo em teste'],['3','Padronizado']];
-const ETAPAS=[['Etapa 1 · Mentalidade gerencial','2027-01','2027-03','Deixar de centralizar problemas e começar a construir soluções estruturadas, com responsabilidades e processos definidos.'],['Etapa 2 · Gestão por resultados','2027-04','2027-06','Implantar indicadores, avaliar produtividade, reduzir falhas e desenvolver autonomia na equipe.'],['Etapa 3 · Visibilidade estratégica','2027-07','2027-09','Apresentar resultados, propor melhorias e participar mais ativamente das decisões estratégicas.'],['Etapa 4 · Preparação para gerência','2027-10','2027-12','Consolidar o histórico de entregas, demonstrar capacidade de gestão e alinhar com a liderança os próximos passos de carreira.']];
-const FASES=[['q1','Janeiro a março','Diagnóstico e organização financeira','2027-01','2027-03'],['q2','Abril a junho','Negociação e redução das dívidas','2027-04','2027-06'],['q3','Julho a setembro','Fortalecimento financeiro','2027-07','2027-09'],['q4','Outubro a dezembro','Reserva e planejamento para 2028','2027-10','2027-12']];
+let ETAPAS=[['Etapa 1 · Organização','2027-01','2027-03','Estruturar rotina, responsabilidades e processos.'],['Etapa 2 · Resultados','2027-04','2027-06','Implantar indicadores e acompanhar entregas.'],['Etapa 3 · Visibilidade','2027-07','2027-09','Apresentar resultados e propor melhorias.'],['Etapa 4 · Consolidação','2027-10','2027-12','Consolidar entregas e planejar o próximo ano.']];
+let FASES=[['q1','Janeiro a março','Diagnóstico e organização','2027-01','2027-03'],['q2','Abril a junho','Redução de gastos e dívidas','2027-04','2027-06'],['q3','Julho a setembro','Fortalecimento financeiro','2027-07','2027-09'],['q4','Outubro a dezembro','Reserva e planejamento','2027-10','2027-12']];
 const DST=[['map','Mapeada'],['neg','Em negociação'],['acordo','Acordo fechado'],['pag','Pagando'],['quit','Quitada']];
 const PORT=['Resultado','Melhoria implantada','Problema resolvido','Pessoa desenvolvida','Economia gerada'];
-const REV=[['prof','Profissional',[['r1','Cumpri minhas principais metas de gestão?'],['r2','Desenvolvi minha equipe?'],['r3','Apresentei resultados e melhorias?']]],['fin','Financeiro',[['r4','Respeitei meu orçamento?'],['r5','Cumpri os acordos financeiros?'],['r6','Consegui avançar na recuperação financeira?']]],['saude','Saúde e pessoal',[['r7','Pratiquei exercícios regularmente?'],['r8','Cuidei do meu descanso?'],['r9','Consegui administrar melhor minhas preocupações?']]],['familia','Família',[['r10','Dediquei tempo de qualidade à Bruna?'],['r11','Estive presente com meus filhos?'],['r12','Construí bons momentos em família?']]],['fe','Fé e desenvolvimento',[['r13','Mantive minha rotina de oração?'],['r14','Investi no meu desenvolvimento?'],['r15','Tive tempo para refletir e agradecer?']]]];
-const VIS={prof:'Ter construído resultados consistentes, uma equipe mais independente e estar preparado para assumir uma gerência.',fin:'Ter reduzido significativamente minhas dívidas, cumprido minhas negociações e iniciado minha reserva financeira.',saude:'Ter uma rotina mais saudável, disposição e equilíbrio emocional.',familia:'Ter fortalecido meu casamento, acompanhado meus filhos e construído lembranças especiais.',fe:'Ter fortalecido minha fé, minha gratidão e minha confiança em Deus.'};
-const WKI=[['w1','Revisei minhas metas pessoais e profissionais'],['w2','Fiz a reunião semanal objetiva com a equipe'],['w3','Acompanhei os indicadores e as pendências'],['w4','Tive 1 momento sem celular e sem trabalho com a família'],['w5','Tive 1 momento de descanso'],['w6','Planejei a próxima semana']];
+let REV=[['prof','Profissional',[['r1','Cumpri minhas principais metas?'],['r2','Apresentei resultados e melhorias?']]],['fin','Financeiro',[['r4','Respeitei meu orçamento?'],['r5','Cumpri meus compromissos financeiros?']]],['saude','Saúde',[['r7','Pratiquei exercícios regularmente?'],['r8','Cuidei do meu descanso?']]],['familia','Família',[['r11','Estive presente com a família?']]],['fe','Pessoal',[['r14','Investi no meu desenvolvimento?']]]];
+let VIS={prof:'Ter construído resultados consistentes.',fin:'Ter as finanças organizadas e uma reserva iniciada.',saude:'Ter uma rotina mais saudável.',familia:'Ter construído bons momentos com quem amo.',fe:'Ter crescido como pessoa.'};
+let WKI=[['w1','Revisei minhas metas'],['w3','Acompanhei os indicadores e as pendências'],['w5','Tive 1 momento de descanso'],['w6','Planejei a próxima semana']];
+let TX={heroT:'O ano da minha evolução',heroP:'Metas claras, rotina simples e revisão constante.',lema:'Disciplina no caminho e coragem para vencer.',caminho:'Caminho profissional',compromisso:'<p>Escreva aqui o seu compromisso para o ano. Ele fica salvo só na sua conta (Backup → restaurar o arquivo de textos).</p>'};
+function aplicarModelo(){const m=S.modelo;if(m)({PIL=PIL,HAB=HAB,FOCO=FOCO,MIS=MIS,REGRAS=REGRAS,SEED_GOALS=SEED_GOALS,ANN=ANN,JAN=JAN,ETAPAS=ETAPAS,FASES=FASES,REV=REV,VIS=VIS,WKI=WKI}=m);
+ TX=Object.assign({},TX,m&&m.TX);PM={};PIL.forEach(p=>PM[p.id]=p);IND.forEach(i=>{i.t=(m&&m.IND&&m.IND[i.id])||i.t0||(i.t0=i.t)})}
 const BUD_DEF=()=>[['r','Salário / renda principal'],['r','Outras rendas'],['d','Moradia'],['d','Alimentação'],['d','Transporte e veículo'],['d','Saúde'],['d','Educação'],['d','Família e lazer'],['d','Acordos de dívidas'],['d','Reserva de emergência'],['d','Outros']].map((a,i)=>({id:'b'+i,t:a[0],c:a[1],pv:0,rl:0}));
 
 /* ========== estado e persistência ========== */
@@ -331,7 +314,7 @@ function mutRev(fn){mut('rev',o=>{o.ind=o.ind||{};o.chk=o.chk||{};o.note=o.note|
 const conq=()=>S.conq||{};
 function mutConq(fn){mut('conq',o=>{o.items=o.items||[];o.vis=o.vis||{};fn(o)})}
 function mutCfg(fn){mut('cfg',o=>{o.ann=o.ann||{};o.jan=o.jan||{};fn(o)})}
-function missao(d){const y=+d.slice(0,4),m=+d.slice(5,7);if(y<2027)return['Preparação','Organizar dívidas, rotina e processos antes de janeiro'];if(y>2027)return['Novo ciclo','Planejar o próximo ano'];return MIS[m-1]}
+function missao(d){const y=+d.slice(0,4),m=+d.slice(5,7);if(y<2027)return['Preparação','Organizar rotina e prioridades antes de janeiro'];if(y>2027)return['Novo ciclo','Planejar o próximo ano'];return MIS[m-1]}
 function lastSunday(mk){const a=mk.split('-').map(Number);const d=new Date(a[0],a[1],0);d.setDate(d.getDate()-d.getDay());return iso(d)}
 const dayOfYear=dt=>Math.floor((dt-new Date(dt.getFullYear(),0,0))/864e5);
 
@@ -352,10 +335,10 @@ const IND=[
  {id:'aporte',p:'fin',t:'Aporte na reserva',meta:null,tp:'num',u:'R$',auto:aporteSum,money:1},
  {id:'exerc',p:'saude',t:'Exercícios físicos',meta:12,tp:'min',u:'no mês',auto:mk=>monthCount(mk,'exerc')},
  {id:'desc',p:'saude',t:'Momentos de descanso',meta:4,tp:'min',u:'no mês'},
- {id:'bruna',p:'familia',t:'Programação especial com Bruna',meta:1,tp:'min',u:'no mês'},
+ {id:'bruna',p:'familia',t:'Programação especial a dois',meta:1,tp:'min',u:'no mês'},
  {id:'famil',p:'familia',t:'Atividades em família',meta:2,tp:'min',u:'no mês'},
  {id:'semcel',p:'familia',t:'Momentos sem celular e sem trabalho',meta:4,tp:'min',u:'no mês'},
- {id:'oracao',p:'fe',t:'Dias com oração e reflexão',meta:mk=>dim(mk),tp:'min',u:'dias',auto:mk=>monthCount(mk,'oracao')}];
+ {id:'oracao',p:'fe',t:'Dias com momento de reflexão',meta:mk=>dim(mk),tp:'min',u:'dias',auto:mk=>monthCount(mk,'oracao')}];
 const metaOf=(i,mk)=>typeof i.meta==='function'?i.meta(mk):i.meta;
 function indVal(i,mk){if(i.auto){if(futureM(mk))return{v:null,auto:1};const a=i.auto(mk);if(a!=null)return{v:a,auto:1}}const o=rev().ind&&rev().ind[mk];const v=o?o[i.id]:undefined;return{v:v===undefined||v===''?null:v,auto:0}}
 function indSt(i,mk,v){const m=metaOf(i,mk);if(v==null||m==null)return null;if(i.tp==='bool')return v?'ok':'bad';if(i.tp==='max')return v<=m?'ok':'bad';if(v>=m)return'ok';if(mk===mkey(TODAY))return'run';return v>=.7*m?'warn':'bad'}
@@ -387,7 +370,7 @@ function alerts(){const a=[];const mk=mkey(TODAY);
  return a}
 function vPainel(){
  const y=TODAY.slice(0,4)==='2027';const m=missao(TODAY);const dy=diffDays('2027-01-01',TODAY)+1;
- const hero='<section class="hero"><div><div class="eb">Projeto de vida</div><h1>2027<br><em>O ano da minha evolução</em></h1><p>Crescer na carreira. Recuperar minha liberdade financeira. Fortalecer minha família. Cuidar de mim e da minha fé.</p></div>'+
+ const hero='<section class="hero"><div><div class="eb">Projeto de vida</div><h1>2027<br><em>'+esc(TX.heroT)+'</em></h1><p>'+esc(TX.heroP)+'</p></div>'+
   '<div class="stat">'+(TODAY<'2027-01-01'?'<div class="eb">Largada em 1º de janeiro</div><div class="big">'+(-dy+1)+' dias</div><div class="mis">Use o tempo até lá para fazer o plano de partida de janeiro.</div>':'<div class="eb">Andamento do ano</div><div class="big">Dia '+Math.min(dy,365)+' <span style="font-size:24px;color:#9FB0BF">de 365</span></div><div class="bar"><i style="width:'+Math.min(100,dy/3.65)+'%"></i></div>')+
   '<div class="mis">Missão do mês: <b>'+esc(m[0])+'</b>. '+esc(m[1])+'.</div></div></section>';
  const sc=score(TODAY),st=streak();
@@ -400,7 +383,7 @@ function vPainel(){
  const hm='<div class="card"><div class="row sp"><h3>Mapa de 2027</h3><div class="legend">menos<i style="background:var(--soft)"></i><i style="background:color-mix(in srgb,var(--acc) 28%,var(--soft))"></i><i style="background:color-mix(in srgb,var(--acc) 52%,var(--soft))"></i><i style="background:color-mix(in srgb,var(--acc) 78%,var(--soft))"></i><i style="background:var(--acc)"></i>mais</div></div><p class="sub">Cada quadrado é um dia, colorido pelo percentual de hábitos cumpridos.</p>'+heat()+'</div>';
  const jd=cfg().jan||{};const jn=JAN.filter((t,i)=>jd[i]).length;
  const janC=(TODAY<'2027-02-01'||jn<JAN.length)?'<div class="card"><div class="row sp"><h3>Plano de partida: janeiro de 2027</h3><span class="pill '+(jn===JAN.length?'ok':'')+'">'+jn+' de '+JAN.length+'</span></div><p class="sub">Missão: colocar minha vida em ordem. Sem tentar mudar tudo ao mesmo tempo.</p>'+JAN.map((t,i)=>'<div class="hab'+(jd[i]?' done':'')+'">'+chk(jd[i],'data-a="jan" data-i="'+i+'" aria-label="'+esc(t)+'"')+'<div class="t"><span>'+esc(t)+'</span></div></div>').join('')+'</div>':'';
- const reg='<div class="card"><h3>Regra do dia</h3><div class="rule quote">'+esc(REGRAS[dayOfYear(new Date())%10])+'</div><p class="sub" style="margin-top:10px">Deus à frente, disciplina no caminho e coragem para vencer.</p></div>';
+ const reg='<div class="card"><h3>Regra do dia</h3><div class="rule quote">'+esc(REGRAS[dayOfYear(new Date())%REGRAS.length])+'</div><p class="sub" style="margin-top:10px">'+esc(TX.lema)+'</p></div>';
  return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
 
 /* ========== HOJE ========== */
@@ -478,7 +461,7 @@ function vGest(){const g=gest(),ctl=g.ctrl||{},T=g.team||[],port=g.port||[];cons
  const tm='<div class="card"><h2>Minha equipe</h2><p class="sub">Responsabilidade clara, autonomia crescente e avaliação individual todo mês. Autonomia de 1 (depende de mim) a 5 (resolve sozinho).</p>'+monthTabs(gm,'gm')+'<div style="margin-top:10px">'+(T.length?T.map(p=>{const av=((g.aval||{})[gm]||{})[p.id];return '<div class="goal" style="grid-template-columns:1fr 1fr 110px auto 36px;--c:var(--p-prof)">'+inp(p.n,'class="gh" data-c="tfield" data-f="n" data-id="'+p.id+'" aria-label="Nome" style="font-weight:600"')+inp(p.o||'','class="gh" data-c="tfield" data-f="o" data-id="'+p.id+'" placeholder="Obra ou responsabilidade" aria-label="Obra"')+sel([['1','Autonomia 1'],['2','Autonomia 2'],['3','Autonomia 3'],['4','Autonomia 4'],['5','Autonomia 5']],p.a||'3','data-c="tfield" data-f="a" data-id="'+p.id+'" aria-label="Autonomia"')+'<label class="row sm" style="gap:6px">'+chk(av,'data-a="aval" data-id="'+p.id+'" aria-label="Avaliação individual feita em '+mlabel(gm)+'"')+'avaliado</label><button class="btn x" type="button" data-a="tdel" data-id="'+p.id+'" aria-label="Remover">✕</button></div>'}).join(''):'<p class="empty">Cadastre os administrativos da equipe.</p>')+'</div><div class="addrow">'+inp('','id="nt" placeholder="Nome do profissional" aria-label="Novo profissional"')+'<button class="btn" type="button" data-a="tadd">Adicionar</button></div></div>';
  const pf='<div class="card"><h2>Portfólio de resultados</h2><p class="sub">Registre o que sua gestão produz, não só o que a equipe faz. Este histórico vira o relatório para a liderança.</p><div class="debt"><label class="f">Data'+inp(TODAY,'id="pfd"','date')+'</label><label class="f">Tipo'+sel(PORT,'Resultado','id="pft"')+'</label><label class="f w2">O que aconteceu'+inp('','id="pfx" placeholder="Ex.: padronizei o lançamento de notas nas obras X e Y"')+'</label><label class="f">Valor (R$), se houver'+inp('','id="pfv" inputmode="decimal"')+'</label><button class="btn pri" type="button" data-a="pfadd">Registrar</button></div><div style="margin-top:10px">'+(port.length?port.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,25).map(p=>'<div class="ev"><div class="h"><span class="pill">'+esc(p.tp)+'</span><span>'+fdate(p.date)+'</span>'+(money(p.v)?'<b class="num">'+brl(money(p.v))+'</b>':'')+'<button class="btn x" type="button" data-a="pfdel" data-id="'+p.id+'" aria-label="Excluir" style="margin-left:auto">✕</button></div><div>'+esc(p.t)+'</div></div>').join(''):'<p class="empty">Nenhum resultado registrado ainda.</p>')+'</div></div>';
  const rl='<div class="card"><h2>Relatório executivo</h2><p class="sub">Meta: apresentá-lo até setembro de 2027, com indicadores, resultados, economia gerada, processos melhorados e desenvolvimento da equipe.</p><div class="row" style="margin-bottom:8px"><button class="btn pri" type="button" data-a="relGen">Gerar rascunho com meus dados</button><button class="btn" type="button" data-a="relCopy">Copiar</button></div>'+ta(g.rel||'','data-c="rel" style="min-height:260px;font-family:var(--fm);font-size:13px" aria-label="Relatório executivo" placeholder="Toque em Gerar rascunho para montar o relatório a partir dos seus registros."')+'</div>';
- return sec('Caminho até a gerência','quatro etapas ao longo do ano')+et+'<div class="stack" style="margin-top:14px">'+ct+tm+'<div class="grid2">'+pf+rl+'</div></div>'}
+ return sec(esc(TX.caminho),'quatro etapas ao longo do ano')+et+'<div class="stack" style="margin-top:14px">'+ct+tm+'<div class="grid2">'+pf+rl+'</div></div>'}
 
 /* ========== REVISÃO ========== */
 function revText(mk){const r=rev(),c=(r.chk||{})[mk]||{},n=(r.note||{})[mk]||{};const tot=REV.reduce((a,g)=>a+g[2].length,0),dn=REV.reduce((a,g)=>a+g[2].filter(x=>c[x[0]]).length,0);const L=['MINHA AVALIAÇÃO, '+mlabel(mk).toUpperCase(),'Compromissos cumpridos: '+dn+' de '+tot+' ('+pct(dn/tot)+'%)',''];REV.forEach(g=>{L.push(g[1]);g[2].forEach(x=>L.push((c[x[0]]?'[x] ':'[ ] ')+x[1]))});L.push('');L.push('Principal conquista do mês: '+(n.c||''));L.push('O que preciso melhorar no próximo mês: '+(n.m||''));if(n.n)L.push('Nota do mês: '+n.n+' de 10');return L.join('\n')}
@@ -495,7 +478,7 @@ function vRev(){const mk=ui.rm,r=rev(),c=(r.chk||{})[mk]||{},n=(r.note||{})[mk]|
 function vConq(){const it=(conq().items||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));const vis=conq().vis||{};
  const add='<div class="card"><h2>Minhas conquistas</h2><p class="sub">Reconhecer o que já foi vencido também faz parte do projeto.</p><div class="debt"><label class="f">Data'+inp(TODAY,'id="cd"','date')+'</label><label class="f">Pilar'+sel(PIL.map(p=>[p.id,p.s]),'prof','id="cp"')+'</label><label class="f w2">Conquista'+inp('','id="ct" placeholder="O que eu consegui?"')+'</label><button class="btn pri" type="button" data-a="cadd">Registrar</button></div><div style="margin-top:10px">'+(it.length?it.map(x=>'<div class="ev"><div class="h">'+pchip(x.p)+'<span>'+fdate(x.date)+'</span><button class="btn x" type="button" data-a="cdel" data-id="'+x.id+'" aria-label="Excluir" style="margin-left:auto">✕</button></div><div>'+esc(x.t)+'</div></div>').join(''):'<p class="empty">Suas conquistas aparecem aqui.</p>')+'</div></div>';
  const v='<div class="card"><h2>Onde quero chegar em 31/12/2027</h2><p class="sub">Edite com as suas palavras. Releia no começo de cada trimestre.</p>'+PIL.map(p=>'<label class="f" style="margin-bottom:10px"><span class="chip" style="--c:var(--p-'+p.id+')"><i></i>'+esc(p.s)+'</span>'+ta(vis[p.id]!=null?vis[p.id]:VIS[p.id],'data-c="vis" data-id="'+p.id+'"')+'</label>').join('')+'</div>';
- const dec='<div class="card"><h2>Meu compromisso para 2027</h2><div class="decl quote"><p>Em 2027, decido assumir o controle da minha história.</p><p>Não quero apenas trabalhar mais, quero trabalhar melhor. Não quero apenas ganhar dinheiro, quero construir estabilidade. Não quero apenas liderar uma equipe, quero desenvolver pessoas e deixar um legado profissional.</p><p>Quero ser um marido mais presente, um pai mais participativo, um profissional mais preparado e um homem cada vez mais próximo de Deus.</p><p>Não vou permitir que os erros do passado determinem meu futuro. Vou aprender com as dificuldades, organizar minha vida, cumprir meus compromissos e trabalhar com disciplina para alcançar meus objetivos.</p><p>Sei que nem todos os dias serão fáceis, mas não vou desistir dos meus sonhos.</p><p style="color:var(--acc)">Deus à frente, disciplina no caminho e coragem para vencer. 2027 será o ano da minha virada.</p></div></div>';
+ const dec='<div class="card"><h2>Meu compromisso para 2027</h2><div class="decl quote">'+TX.compromisso+'</div></div>';
  const rg='<div class="card"><h2>As regras que não negocio</h2><ol style="margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px">'+REGRAS.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol></div>';
  return '<div class="grid2">'+add+v+'</div><div class="grid2" style="margin-top:14px">'+dec+rg+'</div>'}
 
@@ -566,7 +549,7 @@ const A={
  mbg(el,e){if(e.target===el){ui.modal=null;renderModal()}},
  bkSave(){const txt=JSON.stringify({app:'pv27',v:1,data:S});if(!DL){copyText(txt);return}DL.save({filename:'projeto-vida-2027-backup.json',data:txt}).then(()=>toast('Backup baixado')).catch(e=>{if(!e||e.code!=='declined')toast('Não foi possível baixar. Use Copiar como texto.')})},
  bkCopy(){copyText(JSON.stringify({app:'pv27',v:1,data:S}))},
- bkGo(){const d=ui.pending;if(!d)return;S=d;Object.keys(S).forEach(persist);ui.modal=null;ui.pending=null;draw();toast('Backup restaurado')}
+ bkGo(){const d=ui.pending;if(!d)return;Object.assign(S,d);Object.keys(d).forEach(persist);aplicarModelo();ui.modal=null;ui.pending=null;draw();toast('Backup restaurado')}
 };
 /* ========== ações (edição de campos) ========== */
 const C={
@@ -602,7 +585,7 @@ async function boot(){
   const id=await user.id();if(!id)return null;const col=db.collection('data/users/'+id);const snap=await col.get();return{col,snap}})().catch(()=>null);
  const res=await Promise.race([ready,new Promise(ok=>setTimeout(()=>ok('timeout'),9000))]);
  if(res&&res!=='timeout'){dbc=res.col;res.snap.docs.forEach(s=>{S[s.id]=clone(s.data())});mode='ok'}else{mode='local';loadLocal()}
- draw();
+ aplicarModelo();draw();
  try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 }
 boot();
