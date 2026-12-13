@@ -107,7 +107,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 <main id="main"><div class="card"><h2>Carregando seu painel…</h2><p class="sub">Buscando seus registros salvos.</p></div></main>
 
 <style>
-.hero{background:var(--navy);color:#EAF0F5;border-radius:12px;padding:22px;display:grid;gap:20px;grid-template-columns:1.2fr 1fr;position:relative;overflow:hidden;background-image:linear-gradient(rgba(120,160,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,200,.09) 1px,transparent 1px);background-size:28px 28px}
+.hero{background:var(--navy);color:#EAF0F5;border-radius:12px;padding:22px;display:grid;gap:20px;grid-template-columns:1.2fr 1fr;position:relative;overflow:hidden;background-image:linear-gradient(rgba(120,160,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,200,.09) 1px,transparent 1px);background-size:28px 28px;background-position:center;border:1px solid #2B3E50}
 .hero .eb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9FB0BF}
 .hero h1{font-size:clamp(40px,7vw,68px);font-weight:700;letter-spacing:.01em;margin:6px 0 8px}
 .hero h1 em{font-style:normal;color:var(--acc);font-size:.6em;letter-spacing:.02em;display:inline-block;margin-top:4px}
@@ -116,7 +116,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 .hero .big{color:#fff;font-size:56px}
 .hero .bar{background:#243649}.hero .bar>i{background:var(--acc)}
 .hero .mis{font-size:13px;color:#C5D2DD}.hero .mis b{color:#fff}
-@media(max-width:720px){.hero{grid-template-columns:1fr}.hero .stat{border-left:0;padding-left:0;border-top:1px solid #2B3E50;padding-top:14px}}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding:16px;gap:12px}.hero>div:first-child>.eb{display:none}.hero h1{font-size:34px;margin:0 0 6px}.hero h1 br{display:none}.hero h1 em{margin:0 0 0 8px}.hero .big{font-size:38px}.hero .stat{border-left:0;padding-left:0;border-top:1px solid #2B3E50;padding-top:14px}}
 .pc{border-top:4px solid var(--c)}
 .pc h3{display:flex;gap:8px;align-items:center}
 .met{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12px;color:var(--mut)}
@@ -385,7 +385,7 @@ function vPainel(){
  const jd=cfg().jan||{};const jn=JAN.filter((t,i)=>jd[i]).length;
  const janC=(TODAY<'2027-02-01'||jn<JAN.length)?'<div class="card"><div class="row sp"><h3>Plano de partida: janeiro de 2027</h3><span class="pill '+(jn===JAN.length?'ok':'')+'">'+jn+' de '+JAN.length+'</span></div><p class="sub">Missão: colocar minha vida em ordem. Sem tentar mudar tudo ao mesmo tempo.</p>'+JAN.map((t,i)=>'<div class="hab'+(jd[i]?' done':'')+'">'+chk(jd[i],'data-a="jan" data-i="'+i+'" aria-label="'+esc(t)+'"')+'<div class="t"><span>'+esc(t)+'</span></div></div>').join('')+'</div>':'';
  const reg='<div class="card"><h3>Regra do dia</h3><div class="rule quote">'+esc(REGRAS[dayOfYear(new Date())%REGRAS.length])+'</div><p class="sub" style="margin-top:10px">'+esc(TX.lema)+'</p></div>';
- return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
+ return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
 
 /* ========== HOJE ========== */
 function vHoje(){const d=ui.day,dt=parse(d),rec=dayRec(d),h=rec.h||{};const done=HAB.filter(x=>h[x.id]).length,sc=done/HAB.length;
