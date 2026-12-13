@@ -122,9 +122,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 .met{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12px;color:var(--mut)}
 .met .row{justify-content:space-between}
 .hm-wrap{overflow-x:auto;padding-bottom:6px}
-.hm-m{display:grid;grid-auto-columns:12px;grid-template-columns:repeat(53,12px);gap:3px;font-size:11px;color:var(--mut);height:15px;margin-bottom:2px}
-.hm{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
-.hm i{border-radius:3px;background:var(--soft)}
+.hm-m{display:grid;grid-template-columns:repeat(53,minmax(6px,1fr));gap:2px;font-size:11px;color:var(--mut);height:15px;margin-bottom:2px}
+.hm{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-template-columns:repeat(53,minmax(6px,1fr));gap:2px}
+.hm i{aspect-ratio:1;border-radius:3px;background:var(--soft)}
 .hm i.o{background:transparent}.hm i.f{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .hm i.h1{background:color-mix(in srgb,var(--acc) 28%,var(--soft))}.hm i.h2{background:color-mix(in srgb,var(--acc) 52%,var(--soft))}.hm i.h3{background:color-mix(in srgb,var(--acc) 78%,var(--soft))}.hm i.h4{background:var(--acc)}
 .hm i.t{box-shadow:0 0 0 2px var(--ink)}
@@ -478,7 +478,7 @@ function vRev(){const mk=ui.rm,r=rev(),c=(r.chk||{})[mk]||{},n=(r.note||{})[mk]|
  const nt='<div class="card"><h3>Fechamento do mês</h3><label class="f">Principal conquista do mês'+ta(n.c||'','data-c="rnote" data-f="c"')+'</label><label class="f" style="margin-top:10px">O que preciso melhorar no próximo mês?'+ta(n.m||'','data-c="rnote" data-f="m"')+'</label><label class="f" style="margin-top:10px">Nota do mês, de 0 a 10'+sel([['','—']].concat([0,1,2,3,4,5,6,7,8,9,10].map(x=>[String(x),String(x)])),n.n==null?'':n.n,'data-c="rnote" data-f="n"')+'</label><div style="margin-top:12px" class="row"><button class="btn pri" type="button" data-a="revCopy">Copiar minha avaliação</button></div></div>';
  const q=Math.floor((+mk.slice(5)-1)/3)+1;const qk='q'+q;const tr=(r.tri||{})[qk]||{};
  const tri='<div class="card"><h2>Balanço do trimestre</h2><p class="sub">Revise o projeto inteiro a cada trimestre. Trimestre '+q+' de 2027 (selecione um mês dele acima para ver outro).</p><div class="grid"><label class="f">O que funcionou'+ta(tr.a||'','data-c="tri" data-q="'+qk+'" data-f="a" style="min-height:110px"')+'</label><label class="f">O que preciso ajustar'+ta(tr.b||'','data-c="tri" data-q="'+qk+'" data-f="b" style="min-height:110px"')+'</label><label class="f">Prioridades do próximo trimestre'+ta(tr.c||'','data-c="tri" data-q="'+qk+'" data-f="c" style="min-height:110px"')+'</label></div></div>';
- return head+'<div class="grid" style="margin-top:14px">'+ck+'</div><div class="grid2" style="margin-top:14px">'+nt+tri+'</div>'}
+ return head+'<div class="grid ind5" style="margin-top:14px">'+ck+'</div><div class="grid2" style="margin-top:14px">'+nt+tri+'</div>'}
 
 /* ========== CONQUISTAS ========== */
 function vConq(){const it=(conq().items||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));const vis=conq().vis||{};
