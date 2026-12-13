@@ -172,7 +172,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 .stepper button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-size:18px;line-height:1}
 .indr{display:grid;grid-template-columns:minmax(0,1fr) 120px 90px 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .indr:last-child{border-bottom:0}
-@media(max-width:620px){.indr{grid-template-columns:1fr 100px 80px}.indr>:nth-child(4){grid-column:1/-1}}
+.indc{container-type:inline-size}
+@container (max-width:560px){.indr{grid-template-columns:110px minmax(0,1fr) auto;row-gap:6px}.indr>:first-child{grid-column:1/-1}}
+.pil5{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}.pil5>*{grid-column:span 2;margin:0}.pil5>:nth-child(n+4){grid-column:span 3}
+@media(max-width:900px){.pil5{grid-template-columns:repeat(2,minmax(0,1fr))}.pil5>*,.pil5>:nth-child(n+4){grid-column:auto}.pil5>:last-child{grid-column:1/-1}}
+@media(max-width:600px){.pil5{grid-template-columns:1fr}}
+.ind5{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.ind5>:last-child:nth-child(odd){grid-column:1/-1}
 .yt{border-collapse:collapse;font-size:12px;min-width:640px;width:100%}
 .yt th,.yt td{padding:5px 3px;text-align:center}.yt td:first-child,.yt th:first-child{text-align:left;min-width:190px;padding-left:0}
 .yt .d{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--soft)}
@@ -385,7 +390,7 @@ function vPainel(){
  const jd=cfg().jan||{};const jn=JAN.filter((t,i)=>jd[i]).length;
  const janC=(TODAY<'2027-02-01'||jn<JAN.length)?'<div class="card"><div class="row sp"><h3>Plano de partida: janeiro de 2027</h3><span class="pill '+(jn===JAN.length?'ok':'')+'">'+jn+' de '+JAN.length+'</span></div><p class="sub">Missão: colocar minha vida em ordem. Sem tentar mudar tudo ao mesmo tempo.</p>'+JAN.map((t,i)=>'<div class="hab'+(jd[i]?' done':'')+'">'+chk(jd[i],'data-a="jan" data-i="'+i+'" aria-label="'+esc(t)+'"')+'<div class="t"><span>'+esc(t)+'</span></div></div>').join('')+'</div>':'';
  const reg='<div class="card"><h3>Regra do dia</h3><div class="rule quote">'+esc(REGRAS[dayOfYear(new Date())%REGRAS.length])+'</div><p class="sub" style="margin-top:10px">'+esc(TX.lema)+'</p></div>';
- return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
+ return hero+'<div class="grid2" style="margin-top:14px">'+hojeC+finC+alC+'</div>'+sec('Os cinco pilares','hábitos e metas de cada um')+'<div class="pil5">'+pcs+'</div><div style="margin-top:14px" class="stack">'+hm+'</div><div class="grid2" style="margin-top:14px">'+janC+reg+'</div>'}
 
 /* ========== HOJE ========== */
 function vHoje(){const d=ui.day,dt=parse(d),rec=dayRec(d),h=rec.h||{};const done=HAB.filter(x=>h[x.id]).length,sc=done/HAB.length;
@@ -419,14 +424,14 @@ function vMetas(){const gs=goals();const annV=cfg().ann||{};
 
 /* ========== INDICADORES ========== */
 function vInd(){const mk=ui.im;
- const rows=PIL.map(p=>{const l=IND.filter(i=>i.p===p.id);return '<div class="card pc" style="--c:var(--p-'+p.id+')"><h3>'+esc(p.n)+'</h3>'+l.map(i=>{const iv=indVal(i,mk);const m=metaOf(i,mk);const s=indSt(i,mk,iv.v);let field;
-   if(iv.auto)field='<span class="num"><b>'+(i.money?brl(iv.v):iv.v)+'</b></span>';
+ const rows=PIL.map(p=>{const l=IND.filter(i=>i.p===p.id);return '<div class="card pc indc" style="--c:var(--p-'+p.id+')"><h3>'+esc(p.n)+'</h3>'+l.map(i=>{const iv=indVal(i,mk);const m=metaOf(i,mk);const s=indSt(i,mk,iv.v);let field;
+   if(iv.auto)field='<span class="num"><b>'+(iv.v==null?'—':i.money?brl(iv.v):iv.v)+'</b></span>';
    else if(i.tp==='bool')field=chk(iv.v,'data-a="indBool" data-id="'+i.id+'" aria-label="'+esc(i.t)+'"');
    else field=inp(iv.v==null?'':(i.money?fin_(iv.v):iv.v),'data-c="indv" data-id="'+i.id+'" inputmode="decimal" aria-label="'+esc(i.t)+'"'+(i.money?' data-m="1"':''));
    return '<div class="indr"><div>'+esc(i.t)+'<div class="sm mut">'+(iv.auto?'Automático':'Digite o resultado')+'</div></div><div>'+field+'</div><div class="sm mut">'+(m==null?'':(i.tp==='max'?'até ':i.tp==='bool'?'sim':'meta ')+(i.tp==='bool'?'':m))+' <span style="white-space:nowrap">'+(i.u||'')+'</span></div><div>'+(s?'<span class="pill '+s+'">'+STL[s]+'</span>':'')+'</div></div>'}).join('')+'</div>'}).join('');
  const yr=MONTHS.filter(m=>m>='2027-01');const withMeta=IND.filter(i=>i.meta!=null);
  const tbl='<div class="card"><h2>O ano em semáforo</h2><p class="sub">Verde: na meta. Âmbar: perto. Vermelho: abaixo. Azul: mês em andamento.</p><div class="scroll-x"><table class="yt"><thead><tr><th></th>'+yr.map(m=>'<th>'+MS[+m.slice(5)-1]+'</th>').join('')+'</tr></thead><tbody>'+withMeta.map(i=>'<tr><td>'+esc(i.t)+'</td>'+yr.map(m=>{const iv=indVal(i,m);const s=indSt(i,m,iv.v);return '<td><span class="d '+(s||'')+'" title="'+mshort(m)+'"></span></td>'}).join('')+'</tr>').join('')+'</tbody></table></div></div>';
- return '<div class="card"><h2>Indicadores do mês</h2><p class="sub">Preencha ao fim do mês, antes da revisão. Os automáticos vêm dos hábitos, dos pagamentos e da equipe.</p>'+monthTabs(mk,'im')+'</div><div class="grid2" style="margin-top:14px">'+rows+'</div><div style="margin-top:14px">'+tbl+'</div>'}
+ return '<div class="card"><h2>Indicadores do mês</h2><p class="sub">Preencha ao fim do mês, antes da revisão. Os automáticos vêm dos hábitos, dos pagamentos e da equipe.</p>'+monthTabs(mk,'im')+'</div><div class="grid2 ind5" style="margin-top:14px">'+rows+'</div><div style="margin-top:14px">'+tbl+'</div>'}
 
 /* ========== FINANÇAS ========== */
 function vFin(){const f=fin(),D=debts(),P=pays();const td=D.reduce((a,d)=>a+target(d),0),tp=D.reduce((a,d)=>a+paidBy(d.id),0);const ap=(f.res&&f.res.ap)||[];const rs=ap.reduce((a,x)=>a+money(x.v),0),rm=money(f.res&&f.res.meta);
