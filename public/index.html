@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Rota 2027 · Viagens</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e3a36">
+<meta name="theme-color" content="#11202E">
 <meta name="description" content="Registro de viagens com km rodados, litros, consumo e gastos de combustível.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -15,47 +15,35 @@
 <meta name="apple-mobile-web-app-title" content="Rota 2027">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: faixa de estrada no topo, painel de números, lista de viagens + coluna lateral (gráfico e calculadora) no tablet; tudo empilhado no celular. */
 :root {
-  --bg: #eef1ef;
-  --surface: #ffffff;
-  --surface-2: #f5f7f6;
-  --ink: #15211f;
-  --muted: #5a6a66;
-  --line: #d6dddb;
-  --road: #1e3a36;
-  --on-road: #f2f4f0;
-  --on-road-muted: #a9bdb8;
-  --bar: #2f5a54;
-  --accent: #e3a20b;
-  --accent-ink: #1b1505;
-  --good: #2b8553;
-  --good-bg: #e2f2e8;
-  --warn: #b9512a;
-  --warn-bg: #f8e6dd;
-  --shadow: 0 1px 2px rgba(20, 33, 31, .06), 0 6px 20px rgba(20, 33, 31, .06);
-  --scrim: rgba(10, 18, 17, .45);
-  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --body: "Barlow", "Segoe UI", Roboto, -apple-system, sans-serif;
+  --bg: #ECEFF2; --surface: #ffffff; --surface-2: #F3F5F7; --ink: #14202B; --muted: #566472; --line: #D3D9DF;
+  --road: #11202E; --on-road: #EAF0F5; --on-road-muted: #9FB0BF; --bar: #2F4A63;
+  --accent: #D9480F; --accent-ink: #ffffff;
+  --good: #1B8A57; --good-bg: #E1F2E9; --warn: #BF3A2B; --warn-bg: #F8E3E0;
+  --shadow: 0 1px 2px rgba(20, 32, 43, .06), 0 6px 20px rgba(20, 32, 43, .06);
+  --scrim: rgba(8, 14, 20, .45);
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --r: 14px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1615; --surface: #16211f; --surface-2: #1b2826; --ink: #e5ebe9; --muted: #93a49f; --line: #2a3a37;
-    --road: #0b1312; --on-road: #eef2ef; --on-road-muted: #8fa7a1; --bar: #6f8d87;
-    --accent: #f1b62c; --accent-ink: #1b1505;
-    --good: #5cc68b; --good-bg: #173326; --warn: #f0895c; --warn-bg: #3a2219;
+    --bg: #0D141B; --surface: #16212B; --surface-2: #1E2B37; --ink: #E8EDF1; --muted: #93A1AE; --line: #2A3744;
+    --road: #0A1620; --on-road: #EAF0F5; --on-road-muted: #9FB0BF; --bar: #6F8BA6;
+    --accent: #FF7A3D; --accent-ink: #1A0E06;
+    --good: #3FBF86; --good-bg: #14302A; --warn: #FF7B6B; --warn-bg: #3A1F1C;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); --scrim: rgba(0,0,0,.6);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e1615; --surface: #16211f; --surface-2: #1b2826; --ink: #e5ebe9; --muted: #93a49f; --line: #2a3a37;
-  --road: #0b1312; --on-road: #eef2ef; --on-road-muted: #8fa7a1; --bar: #6f8d87;
-  --accent: #f1b62c; --accent-ink: #1b1505;
-  --good: #5cc68b; --good-bg: #173326; --warn: #f0895c; --warn-bg: #3a2219;
+  --bg: #0D141B; --surface: #16212B; --surface-2: #1E2B37; --ink: #E8EDF1; --muted: #93A1AE; --line: #2A3744;
+  --road: #0A1620; --on-road: #EAF0F5; --on-road-muted: #9FB0BF; --bar: #6F8BA6;
+  --accent: #FF7A3D; --accent-ink: #1A0E06;
+  --good: #3FBF86; --good-bg: #14302A; --warn: #FF7B6B; --warn-bg: #3A1F1C;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); --scrim: rgba(0,0,0,.6);
   color-scheme: dark;
 }
@@ -84,10 +72,9 @@ button { cursor: pointer; }
 .top { background: var(--road); color: var(--on-road); position: relative; overflow: hidden; }
 .top::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
-  background: repeating-linear-gradient(90deg, var(--accent) 0 28px, transparent 28px 48px);
-  opacity: .9;
+  height: 3px; background: var(--accent);
 }
-.top .wrap { padding-block: 18px 22px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.top .wrap { padding-block: 14px 10px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .brand h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; margin: 0; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
 .brand p { margin: 4px 0 0; color: var(--on-road-muted); font-size: .9rem; }
 .sync {
@@ -100,6 +87,16 @@ button { cursor: pointer; }
 .sync[data-state="local"] .dot { background: var(--warn); }
 .sync[data-state="online"] .dot { background: var(--good); }
 .sync[data-state="connecting"] .dot { background: var(--accent); }
+
+/* Menu (igual ao do Painel) */
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--on-road-muted); text-decoration: none; padding: 6px 12px 7px; border-bottom: 3px solid transparent; font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
+.nav a:hover { color: #fff; }
+.nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--accent); }
+@media (max-width: 900px) { .nav { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); } }
+.conta-backup { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.conta-backup h3 { margin: 0 0 4px; }
 
 /* Filtro de mês */
 .months { display: flex; gap: 8px; overflow-x: auto; padding-block: 16px 4px; scrollbar-width: none; }
@@ -299,13 +296,14 @@ form .full { grid-column: 1 / -1; }
       <h1>Rota 2027</h1>
       <p>Viagens: quilometragem, consumo e gastos com combustível</p>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sync" href="painel.html" style="text-decoration:none">Painel de Vida</a><button class="sync" type="button" id="sync" data-state="local" aria-label="Conta e sincronização"><span class="dot"></span><span id="syncText">Salvo neste aparelho</span></button></div>
+    <button class="sync" type="button" id="sync" data-state="local" aria-label="Conta e backup"><span class="dot"></span><span id="syncText">Salvo neste aparelho</span></button>
   </div>
+  <div class="wrap"><nav class="nav" aria-label="Seções"><a href="painel.html#painel">Painel</a><a href="painel.html#hoje">Hoje</a><a href="./" aria-current="page">Viagens</a><a href="painel.html#semana">Semana</a><a href="painel.html#metas">Metas</a><a href="painel.html#ind">Indicadores</a><a href="painel.html#fin">Finanças</a><a href="painel.html#gest">Gestão</a><a href="painel.html#rev">Revisão</a><a href="painel.html#conq">Conquistas</a></nav></div>
 </header>
 
 <div class="wrap">
   <div class="install" id="loginBox" hidden>
-    <div class="install-txt"><b>Entre com sua conta Google</b> para guardar as viagens e as obras na nuvem e ver os mesmos dados no celular, no iPad e no tablet.</div>
+    <div class="install-txt"><b>Entre com Google</b> para ver os mesmos dados em todos os aparelhos.</div>
     <div class="install-act">
       <button class="btn primary" type="button" id="loginBoxBtn">Entrar com Google</button>
       <button class="link-btn" type="button" id="loginBoxClose">Agora não</button>
@@ -360,21 +358,10 @@ form .full { grid-column: 1 / -1; }
         <h3>Etanol ou gasolina?</h3>
         <p class="hint">Regra prática: o etanol compensa quando custa até 70% do preço da gasolina.</p>
         <div class="calc">
-          <div class="field"><label for="cEt">Etanol (R$/L)</label><input id="cEt" class="num" inputmode="decimal" placeholder="4,19"></div>
-          <div class="field"><label for="cGa">Gasolina (R$/L)</label><input id="cGa" class="num" inputmode="decimal" placeholder="6,29"></div>
+          <div class="field"><label for="cEt">Etanol (R$/L)</label><input id="cEt" class="num" inputmode="decimal" placeholder="ex.: 4,19"></div>
+          <div class="field"><label for="cGa">Gasolina (R$/L)</label><input id="cGa" class="num" inputmode="decimal" placeholder="ex.: 6,29"></div>
         </div>
         <div class="verdict" id="verdict">Digite os dois preços do posto para comparar.</div>
-      </div>
-
-      <div class="panel">
-        <h3>Backup</h3>
-        <p class="hint" id="backupHint">As viagens e os centros de custo ficam guardados só neste aparelho. Salve um backup de vez em quando e use “Restaurar” para levar os dados a outro celular ou tablet.</p>
-        <div class="backup-act">
-          <button class="btn primary" type="button" id="backupBtn">Salvar backup</button>
-          <button class="btn ghost" type="button" id="restoreBtn">Restaurar</button>
-          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
-        </div>
-        <p class="hint" id="backupInfo" style="margin:10px 0 0"></p>
       </div>
     </aside>
   </div>
@@ -459,7 +446,7 @@ form .full { grid-column: 1 / -1; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="contaTitle">
     <div class="grabber"></div>
     <div class="sheet-h">
-      <h2 id="contaTitle">Sua conta</h2>
+      <h2 id="contaTitle">Conta e backup</h2>
       <button class="x" type="button" id="contaClose" aria-label="Fechar">×</button>
     </div>
     <div class="conta-corpo">
@@ -468,6 +455,16 @@ form .full { grid-column: 1 / -1; }
       <div class="actions">
         <button class="btn primary" type="button" id="contaEntrar" hidden>Entrar com Google</button>
         <button class="btn ghost" type="button" id="contaSair" hidden>Sair desta conta</button>
+      </div>
+      <div class="conta-backup">
+        <h3>Backup</h3>
+        <p class="hint" id="backupHint">As viagens e os centros de custo ficam guardados só neste aparelho. Salve um backup de vez em quando e use “Restaurar” para levar os dados a outro celular ou tablet.</p>
+        <div class="backup-act">
+          <button class="btn primary" type="button" id="backupBtn">Salvar backup</button>
+          <button class="btn ghost" type="button" id="restoreBtn">Restaurar</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint" id="backupInfo" style="margin:10px 0 0"></p>
       </div>
     </div>
   </div>

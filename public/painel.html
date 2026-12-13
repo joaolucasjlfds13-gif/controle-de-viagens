@@ -33,7 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-family:var(--fd);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .brand b{color:var(--acc)}
-@media(max-width:560px){#status{font-size:0}#status .dot{margin:0;width:10px;height:10px}.brand{font-size:19px}}
+#status .sm{display:none}@media(min-width:561px){.streak{text-align:right}}@media(max-width:560px){#status .lg{display:none}#status .sm{display:inline}.brand{font-size:19px}}
 .top-r{display:flex;align-items:center;gap:10px;font-size:12px;color:#9FB0BF}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6B7D8C;margin-right:6px}
 .dot.ok{background:#3FBF86}.dot.busy{background:#E0A93B}.dot.err{background:#FF7B6B}
@@ -41,8 +41,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn-top:hover{border-color:var(--acc)}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .nav::-webkit-scrollbar{display:none}
-.nav button{background:none;border:0;border-bottom:3px solid transparent;color:#9FB0BF;padding:8px 12px 7px;cursor:pointer;font-family:var(--fd);font-size:18px;font-weight:600;letter-spacing:.03em;white-space:nowrap;margin-bottom:-0px}
-.nav button:hover{color:#fff}
+@media(max-width:900px){.nav{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}
+.nav button,.nav a{text-decoration:none;background:none;border:0;border-bottom:3px solid transparent;color:#9FB0BF;padding:8px 12px 7px;cursor:pointer;font-family:var(--fd);font-size:18px;font-weight:600;letter-spacing:.03em;white-space:nowrap;margin-bottom:-0px}
+.nav button:hover,.nav a:hover{color:#fff}
 .nav button[aria-current="page"]{color:#fff;border-bottom-color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 main{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
@@ -50,7 +51,7 @@ main{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
 <header class="top"><div class="top-in">
   <div class="brand-row">
     <div class="brand">Rota <b>2027</b></div>
-    <div class="top-r"><span id="status"><span class="dot"></span>Carregando…</span><a class="btn-top" href="./" style="text-decoration:none">Viagens</a><button class="btn-top" data-a="backup" type="button">Backup</button></div>
+    <div class="top-r"><button class="btn-top" id="status" data-a="backup" type="button" aria-label="Conta e backup"><span class="dot"></span>Carregando…</button></div>
   </div>
   <nav class="nav" id="nav" aria-label="Seções"></nav>
 </div></header>
@@ -280,7 +281,7 @@ const BUD_DEF=()=>[['r','Salário / renda principal'],['r','Outras rendas'],['d'
 /* ========== estado e persistência ========== */
 let S={},dbc=null,mode='load',DL=null;
 const timers={},busy={};
-function setStatus(){const el=$('#status');if(!el)return;const m={load:['','Carregando…'],ok:['ok','Salvo na sua conta'],busy:['busy','Salvando…'],err:['err','Erro ao salvar'],local:['busy','Só neste aparelho: entre com Google na tela Viagens']}[mode];el.innerHTML='<span class="dot '+m[0]+'"></span>'+m[1]}
+function setStatus(){const el=$('#status');if(!el)return;const m={load:['','Carregando…'],ok:['ok','Salvo na sua conta'],busy:['busy','Salvando…'],err:['err','Erro ao salvar'],local:['busy','Só neste aparelho · Backup','Local']}[mode];el.innerHTML='<span class="dot '+m[0]+'"></span><span class="lg">'+m[1]+'</span><span class="sm">'+(m[2]||m[1].split(' ')[0])+'</span>'}
 function persist(name){try{localStorage.setItem('pv27:'+name,JSON.stringify(S[name]))}catch(e){}
  if(!dbc)return;mode='busy';setStatus();clearTimeout(timers[name]);timers[name]=setTimeout(()=>flush(name),600)}
 async function flush(name){if(busy[name]){timers[name]=setTimeout(()=>flush(name),400);return}
@@ -374,7 +375,7 @@ function vPainel(){
   '<div class="stat">'+(TODAY<'2027-01-01'?'<div class="eb">Largada em 1º de janeiro</div><div class="big">'+(-dy+1)+' dias</div><div class="mis">Use o tempo até lá para fazer o plano de partida de janeiro.</div>':'<div class="eb">Andamento do ano</div><div class="big">Dia '+Math.min(dy,365)+' <span style="font-size:24px;color:#9FB0BF">de 365</span></div><div class="bar"><i style="width:'+Math.min(100,dy/3.65)+'%"></i></div>')+
   '<div class="mis">Missão do mês: <b>'+esc(m[0])+'</b>. '+esc(m[1])+'.</div></div></section>';
  const sc=score(TODAY),st=streak();
- const hojeC='<div class="card"><h3>Hoje</h3><div class="row sp" style="align-items:flex-end"><div><div class="scoreRing">'+(sc==null?'0':pct(sc))+'%</div><div class="sub" style="margin:0">dos hábitos de hoje</div></div><div style="text-align:right"><div class="scoreRing">'+st+'</div><div class="sub" style="margin:0">dia'+(st===1?'':'s')+' seguidos com 60% ou mais</div></div></div><div style="margin:12px 0">'+bar(pct(sc))+'</div><button class="btn pri" data-a="tab" data-v="hoje" type="button">Registrar o dia</button></div>';
+ const hojeC='<div class="card"><h3>Hoje</h3><div class="row sp" style="align-items:flex-end"><div><div class="scoreRing">'+(sc==null?'0':pct(sc))+'%</div><div class="sub" style="margin:0">dos hábitos de hoje</div></div><div class="streak"><div class="scoreRing">'+st+'</div><div class="sub" style="margin:0">dia'+(st===1?'':'s')+' seguidos com 60% ou mais</div></div></div><div style="margin:12px 0">'+bar(pct(sc))+'</div><button class="btn pri" data-a="tab" data-v="hoje" type="button">Registrar o dia</button></div>';
  const td=debts().reduce((a,d)=>a+target(d),0),tp=debts().reduce((a,d)=>a+paidBy(d.id),0);const res=(fin().res&&fin().res.ap||[]).reduce((a,x)=>a+money(x.v),0);const rm=money(fin().res&&fin().res.meta);
  const finC='<div class="card"><h3>Dívidas e reserva</h3>'+(debts().length?'<div class="row sp"><div class="kpi"><div class="big num">'+brl(Math.max(0,td-tp))+'</div><small>saldo a pagar em '+debts().length+' dívida'+(debts().length===1?'':'s')+'</small></div><div class="kpi" style="text-align:right"><div class="big num">'+pct(td?tp/td:0)+'%</div><small>quitado</small></div></div><div style="margin:10px 0">'+bar(pct(td?tp/td:0),'fin')+'</div>':'<p class="empty">Nenhuma dívida cadastrada ainda.</p>')+'<div class="row sp sm"><span class="mut">Reserva de emergência</span><b class="num">'+brl(res)+(rm?' de '+brl(rm):'')+'</b></div><div style="margin-top:12px"><button class="btn" data-a="tab" data-v="fin" type="button">Abrir finanças</button></div></div>';
  const al=alerts();const alC='<div class="card"><h3>Atenção</h3>'+(al.length?al.slice(0,6).map(x=>'<div class="al '+x[0]+'"><b></b><span>'+esc(x[1])+'</span></div>').join(''):'<p class="empty">Nada pendente agora.</p>')+'</div>';
@@ -483,13 +484,13 @@ function vConq(){const it=(conq().items||[]).slice().sort((a,b)=>b.date.localeCo
  return '<div class="grid2">'+add+v+'</div><div class="grid2" style="margin-top:14px">'+dec+rg+'</div>'}
 
 const VIEWS={painel:vPainel,hoje:vHoje,semana:vSemana,metas:vMetas,ind:vInd,fin:vFin,gest:vGest,rev:vRev,conq:vConq};
-const TABS=[['painel','Painel'],['hoje','Hoje'],['semana','Semana'],['metas','Metas'],['ind','Indicadores'],['fin','Finanças'],['gest','Gestão'],['rev','Revisão'],['conq','Conquistas']];
-const ui={tab:'painel',day:TODAY,wk:mondayOf(TODAY),pf:'all',im:defMonth(),bm:defMonth(),rm:defMonth(),gm:defMonth()};
+const TABS=[['painel','Painel'],['hoje','Hoje'],['viagens','Viagens'],['semana','Semana'],['metas','Metas'],['ind','Indicadores'],['fin','Finanças'],['gest','Gestão'],['rev','Revisão'],['conq','Conquistas']];
+const ui={tab:VIEWS[location.hash.slice(1)]?location.hash.slice(1):'painel',day:TODAY,wk:mondayOf(TODAY),pf:'all',im:defMonth(),bm:defMonth(),rm:defMonth(),gm:defMonth()};
 let keepFocus=true,rq=0;
 
 /* ========== renderização ========== */
 function draw(){rq=0;const main=$('#main');const q='input,select,textarea,button';const ae=document.activeElement;const list=[].slice.call(main.querySelectorAll(q));const idx=keepFocus&&main.contains(ae)?list.indexOf(ae):-1;const sy=window.scrollY;
- $('#nav').innerHTML=TABS.map(t=>'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>').join('');
+ $('#nav').innerHTML=TABS.map(t=>t[0]==='viagens'?'<a href="./">'+t[1]+'</a>':'<button type="button" data-a="tab" data-v="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</button>').join('');const cur=$('#nav [aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
  main.innerHTML=VIEWS[ui.tab]();
  if(idx>=0){const nl=main.querySelectorAll(q);if(nl[idx]){try{nl[idx].focus({preventScroll:true})}catch(e){}}}
  window.scrollTo(0,sy);keepFocus=true;setStatus();renderModal()}

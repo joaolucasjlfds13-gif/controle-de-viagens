@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo para os aparelhos baixarem a atualização.
-const VERSAO = 'viagens-v6';
+const VERSAO = 'viagens-v7';
 const ARQUIVOS = [
   './',
   './index.html',
