@@ -1,5 +1,6 @@
 {
   "firestore": { "rules": "firestore.rules" },
+  "auth": { "providers": { "emailPassword": true } },
   "hosting": {
     "public": ".",
     "ignore": ["firebase.json", "firestore.rules", "testes/**", "**/*.md", "**/.*", "**/*.log", "**/node_modules/**"]

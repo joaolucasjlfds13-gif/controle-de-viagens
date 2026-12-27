@@ -85,8 +85,15 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,getDocsFromServer,terminate,clearIndexedDbPersistence} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 
-// Cole aqui o firebaseConfig do Console do Firebase (Configurações do projeto > Seus apps).
-const firebaseConfig=null;
+// Não é segredo: quem protege os dados são o login e as regras em firestore.rules.
+const firebaseConfig={
+  apiKey:'AIzaSyDUrkFV0FR6IXvdeFS-2CThKPTBtsX14_A',
+  authDomain:'cosampa-adm-jl.firebaseapp.com',
+  projectId:'cosampa-adm-jl',
+  storageBucket:'cosampa-adm-jl.firebasestorage.app',
+  messagingSenderId:'14131589002',
+  appId:'1:14131589002:web:f6d0bb5219f4edcfd1a273'
+};
 
 const KEY='cosampa_adm_v1'; // dados da versão antiga, só deste aparelho
 const MIGRADO='cosampa_migrado';
@@ -441,18 +448,15 @@ document.addEventListener('change',e=>{
 });
 addEventListener('online',showStatus);addEventListener('offline',showStatus);
 
-if(!firebaseConfig)$('app').innerHTML='<div class="box">Falta colar o firebaseConfig no index.html.</div>';
-else{
-  const app=initializeApp(firebaseConfig);
-  auth=getAuth(app);
-  fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-  onAuthStateChanged(auth,u=>{
-    unsubs.forEach(f=>f());unsubs=[];
-    user=u;db={colabs:[],avals:[]};sync={};closeModal();
-    showStatus();go('equipe');
-    if(u)listen();
-  });
-}
+const app=initializeApp(firebaseConfig);
+auth=getAuth(app);
+fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];
+  user=u;db={colabs:[],avals:[]};sync={};closeModal();
+  showStatus();go('equipe');
+  if(u)listen();
+});
 </script>
 </body>
 </html>
