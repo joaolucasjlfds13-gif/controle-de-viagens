@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSAMPA · ADM — Avaliação & One-on-One</title>
+<style>
+:root{--bg:#141820;--panel:#1d2330;--panel2:#252c3b;--line:#343d50;--txt:#f1f3f7;--mut:#9aa3b5;--or:#f47b20;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:17px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#1a1f2a;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--or);color:#111;font-weight:800;display:grid;place-items:center}
+.brand b{font-size:19px;letter-spacing:.5px}
+.brand small{display:block;color:var(--mut);font-size:13px}
+nav button{background:none;border:0;color:var(--txt);font:inherit;padding:8px 10px;cursor:pointer}
+main{padding:16px;max-width:900px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--or)}
+.stat .n.none{color:var(--mut)}
+.stat small{color:var(--mut);text-transform:uppercase;font-size:13px;letter-spacing:.5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.btn{background:var(--or);color:#111;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--txt)}
+.btn.danger{background:none;border:1px solid var(--red);color:#ff8a8e}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.av{width:46px;height:46px;border-radius:50%;border:2px solid var(--or);color:var(--or);display:grid;place-items:center;font-weight:800;flex:none}
+.card .info{flex:1;min-width:0}
+.card .nm{font-weight:800;font-size:19px;text-transform:uppercase}
+.card .sub{color:var(--mut);font-size:14px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:13px;color:var(--mut);margin-top:4px;margin-right:4px}
+.sec{font-size:18px;font-weight:800;text-transform:uppercase;color:var(--or);margin:18px 0 8px;letter-spacing:.5px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.q{font-weight:700;margin:12px 0 6px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:8px 13px;font:inherit;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or);color:#111;font-weight:700}
+input,textarea{width:100%;background:#0f131b;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:60px;resize:vertical}
+label{display:block;color:var(--mut);font-size:13px;text-transform:uppercase;margin:10px 0 4px;letter-spacing:.4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.back{background:none;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;margin-bottom:10px}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.modal .box{width:100%;max-width:440px}
+.hist{border-left:3px solid var(--or);padding:6px 0 6px 12px;margin:8px 0}
+.bar{height:8px;background:#0f131b;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or)}
+/* relatório */
+#report{background:#fff;color:#111;border-radius:12px;padding:22px;font-family:Arial,sans-serif;font-size:14px}
+#report h1{font-size:22px;margin:0 0 4px}
+#report h2{font-size:15px;margin:18px 0 6px;color:#c85a0e;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:4px}
+#report h3{font-size:14px;margin:10px 0 4px}
+#report p{margin:4px 0}
+#report table{width:100%;border-collapse:collapse;font-size:13px}
+#report td,#report th{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+#report th{background:#f3f3f3}
+#report .ans{margin:4px 0}
+#report .ans b{display:inline-block;min-width:160px;vertical-align:top}
+#report .bar{background:#eee}
+#report ul{margin:4px 0;padding-left:18px}
+@media print{
+  body{background:#fff}
+  #report .bar,#report .bar i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body *{visibility:hidden}
+  #report,#report *{visibility:visible}
+  #report{position:absolute;left:0;top:0;width:100%;border-radius:0;padding:0}
+  .noprint{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">GC</div><div><b>COSAMPA · ADM</b><small id="status" role="status">Avaliação &amp; One-on-One</small></div></div>
+  <nav class="noprint" id="nav" hidden><button data-act="equipe">Equipe</button><button data-act="config">Config</button></nav>
+</header>
+<main id="app"><div class="empty">Carregando… Se esta mensagem não sumir, verifique a internet e recarregue.</div></main>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,getDocsFromServer,terminate,clearIndexedDbPersistence} from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+
+// Cole aqui o firebaseConfig do Console do Firebase (Configurações do projeto > Seus apps).
+const firebaseConfig=null;
+
+const KEY='cosampa_adm_v1'; // dados da versão antiga, só deste aparelho
+const MIGRADO='cosampa_migrado';
+const SCALE=['Excelente','Bom','Regular','Precisa melhorar'];
+const NOTA={'Excelente':10,'Bom':8,'Regular':6,'Precisa melhorar':4};
+const SECTIONS=[
+ {title:'Rotina e demandas',qs:[
+  {id:'volume',q:'Volume de trabalho atual',opts:['Tranquilo','Moderado','Puxado']},
+  {id:'trava',q:'Tem algo travando seu trabalho?',opts:['Sim — falta de informação','Sim — dependência de outros','Sim — falta de ferramenta','Sim — sobrecarga','Não há travas']},
+  {id:'tempo',q:'O que mais está tomando seu tempo?',opts:['Relatórios e planilhas','Retrabalho / erros','Aguardando aprovação','Múltiplas tarefas simultâneas','Deslocamento','Reuniões'],multi:true}]},
+ {title:'Organização e prazos',qs:[
+  {id:'prazos',q:'Cumprimento de prazos',opts:SCALE},
+  {id:'avisa',q:'Comunica atrasos com antecedência?',opts:['Sempre','Às vezes','Nunca']},
+  {id:'causa',q:'Principal causa dos atrasos',opts:['Volume alto de demandas','Falta de informação','Dependência de terceiros','Desorganização pessoal','Imprevistos da obra','Não há atrasos'],multi:true},
+  {id:'ajudaorg',q:'O que ajudaria a melhorar a organização?',opts:['Mais planejamento','Mais autonomia','Menos reuniões','Ferramentas digitais','Redução de tarefas','Treinamento'],multi:true}]},
+ {title:'Comunicação',qs:[
+  {id:'nivelcom',q:'Nível de comunicação',opts:SCALE},
+  {id:'perfil',q:'Perfil de comunicação',opts:['Proativo — informa antes','Reativo — espera ser perguntado','Passivo — não comunica']},
+  {id:'crise',q:'Avisa problemas antes de virar crise?',opts:['Sempre','Às vezes','Nunca']},
+  {id:'barreira',q:'Principal barreira para se comunicar',opts:['Medo de julgamento','Falta de tempo','Não sabe como abordar','Não vê necessidade','Sem barreira']}]},
+ {title:'Pontos fortes',qs:[
+  {id:'destaca',q:'Onde o colaborador se destaca?',opts:['Organização','Comprometimento','Relacionamento com a equipe','Resolução de problemas','Pontualidade','Qualidade técnica','Proatividade','Comunicação'],multi:true},
+  {id:'impacto',q:'Como isso impacta positivamente a obra?',opts:['Evita retrabalho','Agiliza processos','Melhora o clima','Resolve gargalos','Apoia os colegas','Cumpre prazos com qualidade'],multi:true}]},
+ {title:'Pontos de melhoria',qs:[
+  {id:'dev',q:'Principal ponto a desenvolver',opts:['Organização pessoal','Comunicação','Pontualidade','Qualidade técnica','Gestão do tempo','Proatividade','Relacionamento','Atenção aos detalhes'],multi:true},
+  {id:'compromisso',q:'Qual compromisso ele assume para melhorar?',opts:['Criar rotina de planejamento','Comunicar mais e antes','Priorizar tarefas do dia','Reduzir retrabalho','Pedir ajuda quando precisar','Cumprir acordos'],multi:true}]},
+ {title:'Desenvolvimento',qs:[
+  {id:'interesse',q:'Tem interesse em crescer profissionalmente?',opts:['Sim','Não']},
+  {id:'area',q:'Área de interesse / onde quer crescer?',opts:['Gestão de obras','Técnico de campo','Financeiro / RH','TI e sistemas','Segurança do trabalho','Liderança de equipes','Processos administrativos'],multi:true}]},
+ {title:'Apoio do gestor',qs:[
+  {id:'ajudagestor',q:'Como o gestor pode ajudar mais?',opts:['Mais feedback frequente','Mais autonomia nas decisões','Recursos e ferramentas','Treinamento / capacitação','Mais presença na obra','Reconhecimento'],multi:true},
+  {id:'espera',q:'O que o colaborador espera do gestor?',opts:['Clareza de metas','Suporte técnico','Crescimento profissional','Comunicação direta','Reconhecimento público','Ambiente de confiança'],multi:true}]}
+];
+
+let auth,fs,user=null,db={colabs:[],avals:[]},sync={},unsubs=[];
+let view='equipe',ctx={},form=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const fmt=d=>{if(!d)return '—';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`};
+const scoreTxt=s=>s==null?'—':s.toFixed(1);
+const first=(a,q)=>(a.ans[q]||[])[0]||'—';
+
+/* ---------- nuvem: gestores/{uid}/colabs/{id} e gestores/{uid}/avals/{id} ---------- */
+const col=k=>collection(fs,'gestores',user.uid,k);
+const loaded=()=>sync.colabs&&sync.avals;
+const pending=()=>['colabs','avals'].some(k=>sync[k]?.hasPendingWrites);
+const synced=()=>loaded()&&!pending()&&!sync.colabs.fromCache&&!sync.avals.fromCache;
+
+// ops: [coleção, id, dados] grava; [coleção, id, null] apaga. Os lotes saem juntos para ficarem todos na fila se cair a internet.
+async function write(ops){
+  const lotes=[];
+  for(let i=0;i<ops.length;i+=400){
+    const b=writeBatch(fs);
+    ops.slice(i,i+400).forEach(([k,id,d])=>d?b.set(doc(col(k),id),d):b.delete(doc(col(k),id)));
+    lotes.push(b);
+  }
+  await Promise.all(lotes.map(b=>b.commit()));
+}
+const save=ops=>write(ops).catch(e=>alert('Não foi possível salvar na nuvem: '+e.message));
+
+function showStatus(){
+  $('status').textContent=!user?'Avaliação & One-on-One':synced()?'✓ Salvo na nuvem':navigator.onLine?'Sincronizando…':'Sem internet — envia quando voltar';
+}
+function listen(){
+  ['colabs','avals'].forEach(k=>unsubs.push(onSnapshot(col(k),{includeMetadataChanges:true},s=>{
+    db[k]=s.docs.map(d=>d.data());sync[k]=s.metadata;showStatus();
+    // redesenhar o formulário apagaria o que está sendo digitado; na config, soltaria o seletor de arquivo aberto
+    if(view!=='form'&&view!=='config')render();
+  },e=>{
+    unsubs.forEach(f=>f());unsubs=[];sync={};
+    $('status').textContent='Erro na nuvem';
+    $('app').innerHTML=`<div class="box">Não foi possível ler os dados na nuvem: ${esc(e.code==='permission-denied'?'acesso negado. Confira se as regras do Firestore foram publicadas.':e.message)}</div>`;
+  })));
+}
+
+// Protege as telas: um registro malformado na nuvem quebraria a lista e o relatório.
+function toOps(d){
+  const idOk=x=>x&&/^[\w-]+$/.test(x.id);
+  if(!d||!Array.isArray(d.colabs)||!Array.isArray(d.avals)
+    ||!d.colabs.every(c=>idOk(c)&&typeof c.nome==='string')
+    ||!d.avals.every(a=>idOk(a)&&typeof a.colabId==='string'&&typeof a.data==='string'&&a.ans&&Object.values(a.ans).every(Array.isArray)))
+    throw new Error('arquivo inválido');
+  return [...d.colabs.map(c=>['colabs',c.id,c]),...d.avals.map(a=>['avals',a.id,a])];
+}
+// Grava e relê do servidor: só devolve sucesso se cada registro estiver mesmo lá.
+async function sendAll(d){
+  const ops=toOps(d);
+  await write(ops);
+  for(const k of ['colabs','avals']){
+    const ids=new Set((await getDocsFromServer(col(k))).docs.map(x=>x.id));
+    const falta=ops.filter(o=>o[0]===k&&!ids.has(o[1])).length;
+    if(falta)throw new Error(falta+' registro(s) não chegaram à nuvem');
+  }
+  return `${d.colabs.length} colaborador(es) e ${d.avals.length} avaliação(ões)`;
+}
+function localData(){
+  if(localStorage.getItem(MIGRADO))return null;
+  let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(!d)return null;
+  d={colabs:d.colabs||[],avals:d.avals||[]};
+  return d.colabs.length+d.avals.length?d:null;
+}
+
+function scoreOf(a){const v=[first(a,'prazos'),first(a,'nivelcom'),first(a,'geral')].map(x=>NOTA[x]).filter(x=>x!=null);return v.length?Math.round(avg(v)*10)/10:null}
+function evalsOf(id){return db.avals.filter(a=>a.colabId===id).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.createdAt-b.createdAt)}
+
+function go(name,extra){view=name;ctx=extra||{};render();window.scrollTo(0,0)}
+function render(){
+  const map={equipe:vEquipe,colab:vColab,form:vForm,report:vReport,config:vConfig};
+  $('nav').hidden=!user;
+  $('app').innerHTML=!user?vLogin():!loaded()?'<div class="empty">Buscando na nuvem…</div>':map[view]();
+}
+
+function vLogin(){
+  return `<form class="box" id="login" style="max-width:400px;margin:30px auto">
+    <div class="sec" style="margin-top:0">Entrar</div>
+    <label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required>
+    <label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required>
+    <p id="l-msg" role="alert" style="min-height:1.2em"></p>
+    <button class="btn wide">Entrar</button>
+    <button type="button" class="btn ghost wide" data-act="esqueci" style="margin-top:10px">Esqueci a senha</button></form>`;
+}
+const authErr=e=>({
+  'auth/invalid-credential':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.',
+  'auth/invalid-email':'E-mail inválido.','auth/user-disabled':'Esta conta foi desativada.',
+  'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.'}[e.code]||e.message);
+
+function vEquipe(){
+  const all=db.avals.map(scoreOf).filter(s=>s!=null),old=localData();
+  let h=old?`<div class="box" style="border-color:var(--or)"><b>Dados salvos só neste aparelho</b>
+      <p>${old.colabs.length} colaborador(es) e ${old.avals.length} avaliação(ões) ainda não estão na nuvem. Enviar para a conta ${esc(user.email)}? A cópia deste aparelho não é apagada.</p>
+      <button class="btn" data-act="migrar">Enviar para a nuvem</button></div>`:'';
+  h+=`<div class="stats">
+    <div class="stat"><div class="n">${db.colabs.length}</div><small>Colaboradores</small></div>
+    <div class="stat"><div class="n">${db.avals.length}</div><small>Avaliações</small></div>
+    <div class="stat"><div class="n ${all.length?'':'none'}">${all.length?avg(all).toFixed(1):'—'}</div><small>Score médio</small></div></div>
+    <div class="row"><div class="sec" style="margin:0">Equipe ADM</div><button class="btn" data-act="novo">+ Novo Colaborador</button></div>`;
+  if(!db.colabs.length) h+=`<div class="empty">${synced()?'Nenhum colaborador cadastrado.':'Buscando na nuvem…'}</div>`;
+  db.colabs.forEach(c=>{
+    const ev=evalsOf(c.id),s=ev.length?scoreOf(ev[ev.length-1]):null;
+    h+=`<div class="card" data-act="abrir" data-id="${c.id}">
+      <div class="av">${esc(initials(c.nome))}</div>
+      <div class="info"><div class="nm">${esc(c.nome)}</div>
+        <div class="sub">${esc(c.cargo)} · CC: ${esc(c.cc)} · ${esc(c.consorcio)} · ${esc(c.local)}</div>
+        <span class="tag">${ev.length?ev.length+' aval.':'Sem avaliação'}</span>${s!=null?`<span class="tag">Score ${scoreTxt(s)}</span>`:''}</div>
+      <button class="btn ghost" data-act="relatorio" data-id="${c.id}">Relatório</button></div>`;
+  });
+  return h;
+}
+
+function vColab(){
+  const c=db.colabs.find(x=>x.id===ctx.id);
+  if(!c){view='equipe';return vEquipe()}
+  const ev=evalsOf(c.id),last=ev.length?scoreOf(ev[ev.length-1]):null;
+  let h=`<button class="back" data-act="equipe">← Equipe</button>
+    <div class="card" style="cursor:default"><div class="av">${esc(initials(c.nome))}</div>
+      <div class="info"><div class="nm">${esc(c.nome)}</div><div class="sub">${esc(c.cargo)} · CC: ${esc(c.cc)} · ${esc(c.consorcio)} · ${esc(c.local)}</div></div></div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="n">${ev.length}</div><small>Avaliações</small></div>
+      <div class="stat"><div class="n ${last==null?'none':''}">${last==null?'—':last.toFixed(1)}</div><small>Último score</small></div></div>
+    <button class="btn wide" data-act="novaAval">+ Nova Avaliação / One-on-One</button>
+    <div style="margin:10px 0"><button class="btn ghost wide" data-act="relatorio">Gerar relatório</button></div>
+    <div class="sec">Histórico</div>`;
+  if(!ev.length) h+=`<div class="empty">Nenhuma avaliação ainda.</div>`;
+  [...ev].reverse().forEach(a=>{
+    h+=`<div class="hist"><b>${fmt(a.data)}</b> · Gestor: ${esc(a.gestor)} · Score ${scoreTxt(scoreOf(a))} · ${esc(first(a,'geral'))}
+      <div><button class="btn danger" data-act="delaval" data-id="${a.id}" style="padding:4px 10px;font-size:13px;margin-top:6px">Excluir avaliação</button></div></div>`;
+  });
+  h+=`<div style="margin-top:24px"><button class="btn danger" data-act="excluirColab">Excluir Colaborador</button></div>`;
+  return h;
+}
+
+function chipsHTML(id,opts,multi){
+  return `<div class="chips">${opts.map(o=>`<button type="button" class="chip" data-act="chip" data-q="${id}" data-m="${multi?1:0}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+}
+function qBlock(q){
+  return `<div class="q">${esc(q.q)}</div>${chipsHTML(q.id,q.opts,q.multi)}<textarea data-obs="${q.id}" placeholder="Observação..."></textarea>`;
+}
+function vForm(){
+  const d=new Date(),today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  let h=`<button class="back" data-act="voltarColab">← Voltar</button>
+    <div class="sec" style="margin-top:0">Nova Avaliação / One-on-One</div>
+    <div class="box"><div class="grid2">
+      <div><label>Data</label><input type="date" id="f-data" value="${today}"></div>
+      <div><label>Gestor</label><input id="f-gestor" value="${esc(localStorage.getItem('cosampa_gestor')||'')}"></div>
+    </div></div>`;
+  SECTIONS.forEach((s,i)=>{
+    h+=`<div class="sec">${i+1}. ${esc(s.title)}</div><div class="box">${s.qs.map(qBlock).join('')}</div>`;
+  });
+  h+=`<div class="sec">8. Avaliação geral do gestor</div><div class="box">${chipsHTML('geral',SCALE,false)}
+      <label>Justificativa</label><textarea data-obs="justificativa" placeholder="Por que essa nota? Exemplos concretos..."></textarea></div>
+    <div class="sec">9. Acordos finais</div><div class="box">
+      <label>Principais combinados</label><textarea data-obs="combinados" placeholder="O que ficou acordado ao final da conversa?"></textarea>
+      <div class="q">Colaborador está ciente?</div>${chipsHTML('ciente',['Sim','Não'],false)}</div>
+    <div class="row"><button class="btn ghost" data-act="voltarColab">Cancelar</button><button class="btn" data-act="salvarAval">✓ Salvar Avaliação</button></div>`;
+  return h;
+}
+
+function ansLine(a,q){
+  const v=(a.ans[q.id]||[]).join(', ')||'—',o=a.obs&&a.obs[q.id];
+  return `<div class="ans"><b>${esc(q.q)}</b> ${esc(v)}${o?`<br><i>Obs.: ${esc(o)}</i>`:''}</div>`;
+}
+function vReport(){
+  const c=db.colabs.find(x=>x.id===ctx.id);
+  if(!c){view='equipe';return vEquipe()}
+  const ev=evalsOf(c.id),sc=ev.map(scoreOf),scored=sc.filter(s=>s!=null);
+  const last=scored.length?scored[scored.length-1]:null;
+  let trend='—';
+  if(scored.length>=2){const dlt=scored[scored.length-1]-scored[0];trend=Math.abs(dlt)<0.05?'Estável':(dlt>0?'Subiu ':'Caiu ')+Math.abs(dlt).toFixed(1)+' pontos desde a 1ª avaliação'}
+  const top=qs=>{const m={};ev.forEach(a=>qs.forEach(q=>(a.ans[q]||[]).forEach(v=>m[v]=(m[v]||0)+1)));
+    const e=Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,5);
+    return e.length?'<ul>'+e.map(([k,n])=>`<li>${esc(k)} (${n}×)</li>`).join('')+'</ul>':'<p>Sem registros.</p>'};
+  const bars=ev.filter((a,i)=>sc[i]!=null).map(a=>`<div class="row" style="margin:4px 0;flex-wrap:nowrap"><span style="width:90px">${fmt(a.data)}</span>
+      <div class="bar" style="flex:1"><i style="width:${scoreOf(a)*10}%"></i></div><b style="width:40px;text-align:right">${scoreTxt(scoreOf(a))}</b></div>`).join('')||'<p>Sem avaliações com nota.</p>';
+  const rows=ev.map(a=>`<tr><td>${fmt(a.data)}</td><td>${esc(a.gestor)}</td><td>${esc(first(a,'prazos'))}</td><td>${esc(first(a,'nivelcom'))}</td><td>${esc(first(a,'geral'))}</td><td>${scoreTxt(scoreOf(a))}</td></tr>`).join('');
+  const details=ev.map(a=>`<h2>Avaliação de ${fmt(a.data)} · Gestor: ${esc(a.gestor)}</h2>`+
+    SECTIONS.map(s=>`<h3>${esc(s.title)}</h3>`+s.qs.map(q=>ansLine(a,q)).join('')).join('')+
+    `<h3>Avaliação geral e acordos</h3>
+     <div class="ans"><b>Avaliação geral</b> ${esc(first(a,'geral'))}</div>
+     <div class="ans"><b>Justificativa</b> ${esc(a.obs&&a.obs.justificativa||'—')}</div>
+     <div class="ans"><b>Combinados</b> ${esc(a.obs&&a.obs.combinados||'—')}</div>
+     <div class="ans"><b>Colaborador ciente</b> ${esc(first(a,'ciente'))}</div>`).join('');
+  const body=!ev.length?'<div class="empty">Este colaborador ainda não tem avaliações.</div>':`
+    <h2>Resumo</h2>
+    <table><tr><th>Avaliações realizadas</th><td>${ev.length}</td></tr>
+      <tr><th>Score médio</th><td>${scored.length?avg(scored).toFixed(1):'—'}</td></tr>
+      <tr><th>Último score</th><td>${last!=null?last.toFixed(1):'—'}</td></tr>
+      <tr><th>Evolução</th><td>${trend}</td></tr></table>
+    <h2>Evolução do score (0 a 10)</h2>${bars}
+    <h2>Pontos fortes mais citados</h2>${top(['destaca','impacto'])}
+    <h2>Pontos de melhoria mais citados</h2>${top(['dev','causa','compromisso'])}
+    <h2>Histórico de avaliações</h2>
+    <table><tr><th>Data</th><th>Gestor</th><th>Prazos</th><th>Comunicação</th><th>Geral</th><th>Score</th></tr>${rows}</table>
+    <h2>Detalhes por avaliação</h2>${details}`;
+  return `<div class="noprint row"><button class="back" data-act="voltarColab">← Voltar</button><button class="btn" data-act="imprimir">Imprimir / Salvar PDF</button></div>
+    <div id="report">
+      <h1>${esc(c.nome)}</h1>
+      <p>${esc(c.cargo)} · CC: ${esc(c.cc)} · ${esc(c.consorcio)} · ${esc(c.local)}</p>
+      <p>Relatório de avaliação e one-on-one · gerado em ${new Date().toLocaleDateString('pt-BR')}</p>
+      ${body}
+      <p style="margin-top:20px;font-size:11px;color:#777">Gerado pelo COSAMPA · ADM.</p>
+    </div>`;
+}
+
+function vConfig(){
+  return `<button class="back" data-act="equipe">← Equipe</button>
+    <div class="sec">Configurações</div>
+    <div class="box"><p style="margin-top:0">Conta: ${esc(user.email)}</p><button class="btn ghost" data-act="sair">Sair</button></div>
+    <div class="box"><p style="margin-top:0;color:var(--mut)">Os dados ficam na nuvem e só a sua conta os vê. Importar um backup soma os registros dele aos que já existem, sem apagar nada.</p>
+      <div class="chips"><button class="btn" data-act="exportar">Exportar backup</button><button class="btn ghost" data-act="importar">Importar backup</button>
+      <input type="file" id="imp" accept="application/json,.json" hidden></div></div>
+    <div class="box"><button class="btn danger" data-act="apagarTudo">Apagar todos os dados</button></div>`;
+}
+
+function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open');$('modalBox').innerHTML=''}
+
+function saveColab(){
+  const nome=($('m-nome').value||'').trim();
+  if(!nome){alert('Informe o nome.');return}
+  const c={id:uid(),nome,cargo:$('m-cargo').value.trim(),cc:$('m-cc').value.trim(),consorcio:$('m-cons').value.trim(),local:$('m-local').value.trim()};
+  closeModal();save([['colabs',c.id,c]]);go('equipe');
+}
+function saveAval(){
+  const gestor=($('f-gestor').value||'').trim();
+  if(!gestor){alert('Informe o gestor.');return}
+  if(!(form.ans.geral||[]).length){alert('Escolha a avaliação geral.');return}
+  const obs={};
+  document.querySelectorAll('[data-obs]').forEach(t=>{if(t.value.trim())obs[t.dataset.obs]=t.value.trim()});
+  const a={id:uid(),colabId:ctx.id,data:$('f-data').value,gestor,ans:form.ans,obs,createdAt:Date.now()};
+  localStorage.setItem('cosampa_gestor',gestor);
+  save([['avals',a.id,a]]);go('colab',{id:ctx.id});
+}
+async function migrar(btn){
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const n=await sendAll(localData());
+    localStorage.setItem(MIGRADO,user.email);
+    alert('Pronto: '+n+' conferidos na nuvem.');
+  }catch(e){alert('O envio não terminou: '+e.message+'. Os dados continuam neste aparelho; tente de novo.')}
+  if(view==='equipe')render();
+}
+async function sair(){
+  if(pending()){alert('Ainda há dados sendo enviados. Aguarde "Salvo na nuvem" antes de sair.');return}
+  unsubs.forEach(f=>f());unsubs=[];
+  await signOut(auth);
+  // apaga a cópia local da nuvem, para o próximo a usar o aparelho não ter acesso; falha se houver outra aba aberta
+  try{await terminate(fs);await clearIndexedDbPersistence(fs)}catch{}
+  location.reload();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  switch(a){
+    case 'equipe':go('equipe');break;
+    case 'config':go('config');break;
+    case 'esqueci':{
+      const email=$('l-email').value.trim();
+      if(!email){$('l-msg').textContent='Preencha o e-mail e toque de novo em "Esqueci a senha".';break}
+      sendPasswordResetEmail(auth,email).then(()=>$('l-msg').textContent='Se houver conta com este e-mail, o link para trocar a senha foi enviado.',err=>$('l-msg').textContent=authErr(err));
+      break;}
+    case 'sair':sair();break;
+    case 'migrar':migrar(t);break;
+    case 'novo':openModal(`<div class="sec" style="margin-top:0">Novo Colaborador</div>
+      <label>Nome</label><input id="m-nome">
+      <label>Cargo</label><input id="m-cargo" value="Administrativo de obras">
+      <label>Centro de custo (CC)</label><input id="m-cc">
+      <label>Consórcio / contrato</label><input id="m-cons">
+      <label>Local</label><input id="m-local">
+      <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="fechar">Cancelar</button><button class="btn" data-act="salvarColab">Salvar</button></div>`);break;
+    case 'fechar':closeModal();break;
+    case 'salvarColab':saveColab();break;
+    case 'abrir':go('colab',{id});break;
+    case 'relatorio':go('report',{id:id||ctx.id});break;
+    case 'voltarColab':go('colab',{id:ctx.id});break;
+    case 'novaAval':form={ans:{}};go('form',{id:ctx.id});break;
+    case 'chip':{
+      const q=t.dataset.q,v=t.dataset.v,arr=form.ans[q]||(form.ans[q]=[]);
+      const i=arr.indexOf(v);
+      if(i>=0)arr.splice(i,1);else{if(t.dataset.m!=='1')arr.length=0;arr.push(v)}
+      document.querySelectorAll(`.chip[data-q="${q}"]`).forEach(b=>b.classList.toggle('on',arr.includes(b.dataset.v)));
+      break;}
+    case 'salvarAval':saveAval();break;
+    case 'delaval':if(confirm('Excluir esta avaliação?'))save([['avals',id,null]]);break;
+    case 'excluirColab':if(confirm('Excluir este colaborador e todas as avaliações dele?')){save([['colabs',ctx.id,null],...evalsOf(ctx.id).map(x=>['avals',x.id,null])]);go('equipe')}break;
+    case 'imprimir':window.print();break;
+    case 'exportar':{
+      if(!synced()&&!confirm('A sincronização não terminou, então o backup pode ficar incompleto. Exportar mesmo assim?'))break;
+      const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='cosampa-adm-backup.json';l.click();break;}
+    case 'importar':$('imp').click();break;
+    case 'apagarTudo':
+      if(!synced()){alert('Aguarde a sincronização terminar.');break}
+      if(confirm('Apagar da nuvem, em todos os aparelhos, todos os colaboradores e avaliações desta conta? Não dá para desfazer.')){save([...db.colabs.map(c=>['colabs',c.id,null]),...db.avals.map(x=>['avals',x.id,null])]);go('equipe')}break;
+  }
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='login')return;
+  e.preventDefault();
+  $('l-msg').textContent='Entrando…';
+  signInWithEmailAndPassword(auth,$('l-email').value.trim(),$('l-senha').value).catch(err=>$('l-msg').textContent=authErr(err));
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='imp')return;
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>sendAll(JSON.parse(t))).then(n=>{alert('Backup importado: '+n+'.');if(view==='config')go('equipe')})
+    .catch(err=>{e.target.value='';alert('Não foi possível importar: '+err.message)});
+});
+addEventListener('online',showStatus);addEventListener('offline',showStatus);
+
+if(!firebaseConfig)$('app').innerHTML='<div class="box">Falta colar o firebaseConfig no index.html.</div>';
+else{
+  const app=initializeApp(firebaseConfig);
+  auth=getAuth(app);
+  fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+  onAuthStateChanged(auth,u=>{
+    unsubs.forEach(f=>f());unsubs=[];
+    user=u;db={colabs:[],avals:[]};sync={};closeModal();
+    showStatus();go('equipe');
+    if(u)listen();
+  });
+}
+</script>
+</body>
+</html>
