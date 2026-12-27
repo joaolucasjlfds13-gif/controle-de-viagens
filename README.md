@@ -5,7 +5,7 @@ Este repositório guarda dois apps independentes. Cada um tem o próprio projeto
 | App | O que faz | Onde está o código | Endereço |
 |---|---|---|---|
 | **Rota 2027** (Controle de Viagens) | Viagens, consumo e gastos de combustível, e painel de vida | [`public/`](public) | https://controle-de-viagens-jl.web.app |
-| **COSAMPA · ADM** | Avaliação e one-on-one da equipe administrativa de obras | [`cosampa-adm/`](cosampa-adm) | ainda não publicado |
+| **COSAMPA · ADM** | Avaliação e one-on-one da equipe administrativa de obras | [`cosampa-adm/`](cosampa-adm) | https://cosampa-adm-jl.web.app |
 
 ## Rota 2027 (Controle de Viagens)
 
@@ -22,7 +22,7 @@ Para publicar, rode `firebase deploy` **na raiz** do repositório.
 
 ## COSAMPA · ADM
 
-Tudo fica dentro de [`cosampa-adm/`](cosampa-adm), com um guia próprio de configuração.
+Tudo fica dentro de [`cosampa-adm/`](cosampa-adm), com um guia próprio.
 
 Para publicar, rode o `firebase deploy` **de dentro da pasta `cosampa-adm`**. Na raiz, o comando publicaria o Rota 2027 no lugar dele.
 
