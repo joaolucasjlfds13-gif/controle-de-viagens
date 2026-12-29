@@ -5,6 +5,7 @@ Avaliação e one-on-one da equipe administrativa de obras. HTML, CSS e JavaScri
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | O app inteiro |
+| `manifest.webmanifest`, `icons/` | Instalação no celular e no computador |
 | `firestore.rules` | Regras de segurança: cada gestor só acessa os próprios dados |
 | `firebase.json` | Configuração da publicação |
 | `testes/regras.test.mjs` | Teste das regras no emulador |

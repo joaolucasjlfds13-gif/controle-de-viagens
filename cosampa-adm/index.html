@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSAMPA · ADM — Avaliação & One-on-One</title>
+<meta name="theme-color" content="#1a1f2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{--bg:#141820;--panel:#1d2330;--panel2:#252c3b;--line:#343d50;--txt:#f1f3f7;--mut:#9aa3b5;--or:#f47b20;--red:#e5484d}
 *{box-sizing:border-box}
@@ -51,28 +55,50 @@ label{display:block;color:var(--mut);font-size:13px;text-transform:uppercase;mar
 .bar{height:8px;background:#0f131b;border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--or)}
 /* relatório */
-#report{background:#fff;color:#111;border-radius:12px;padding:22px;font-family:Arial,sans-serif;font-size:14px}
-#report h1{font-size:22px;margin:0 0 4px}
-#report h2{font-size:15px;margin:18px 0 6px;color:#c85a0e;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:4px}
-#report h3{font-size:14px;margin:10px 0 4px}
+#report{background:#fff;color:#1a1a1a;border-radius:12px;padding:28px;font-family:Arial,sans-serif;font-size:14px;line-height:1.4;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#report .topo{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid var(--or);padding-bottom:12px}
+#report .topo div:last-child{text-align:right;flex:none}
+#report h1{font-size:24px;line-height:1.2;margin:0 0 4px}
+#report h2{font-size:15px;margin:24px 0 10px;color:#b34f0a;text-transform:uppercase;border-bottom:1px solid #ddd;padding-bottom:4px}
+#report h3{font-size:14px;margin:0;background:#f3f3f3;padding:6px 10px;border-left:3px solid var(--or)}
 #report p{margin:4px 0}
+#report .peq{font-size:12px;color:#666}
+#report .res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+#report .res div{border:1px solid #ddd;border-radius:8px;padding:10px 12px}
+#report .res b{display:block;font-size:22px;line-height:1.3}
+#report .duas{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+#report .rol{overflow-x:auto}
 #report table{width:100%;border-collapse:collapse;font-size:13px}
-#report td,#report th{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+#report td,#report th{border:1px solid #ddd;padding:7px 9px;text-align:left}
 #report th{background:#f3f3f3}
-#report .ans{margin:4px 0}
-#report .ans b{display:inline-block;min-width:160px;vertical-align:top}
+#report .bloco{margin-bottom:12px}
+#report .ans{display:grid;grid-template-columns:2fr 3fr;gap:4px 16px;padding:6px 10px;border-bottom:1px solid #eee}
+#report .ans span{color:#555}
+#report .ans div{white-space:pre-line;overflow-wrap:anywhere}
+#report .ans i{display:block;color:#555}
 #report .bar{background:#eee}
 #report ul{margin:4px 0;padding-left:18px}
-@media print{
-  body{background:#fff}
-  #report .bar,#report .bar i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  body *{visibility:hidden}
-  #report,#report *{visibility:visible}
-  #report{position:absolute;left:0;top:0;width:100%;border-radius:0;padding:0}
-  .noprint{display:none!important}
+@media screen and (max-width:600px){
+  #report{padding:16px}
+  #report .topo{flex-direction:column;gap:6px}
+  #report .topo div:last-child{text-align:left}
+  #report .res{grid-template-columns:1fr 1fr}
+  #report .duas,#report .ans{grid-template-columns:1fr}
 }
-</style>
-</head>
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  header,.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  #report{border-radius:0;padding:0;font-size:12px}
+  #report h2,#report h3{break-after:avoid}
+  #report .nova{break-before:page;margin-top:0}
+  #report .bloco{margin-bottom:8px}
+  #report .ans{padding:3px 10px}
+  #report h3{padding:4px 10px}
+  #report .bloco,#report .ans,#report tr,#report .res,#report .barra,#report .duas>div{break-inside:avoid}
+}
+</style></head>
 <body>
 <header>
   <div class="brand"><div class="logo">GC</div><div><b>COSAMPA · ADM</b><small id="status" role="status">Avaliação &amp; One-on-One</small></div></div>
@@ -296,9 +322,8 @@ function vForm(){
   return h;
 }
 
-function ansLine(a,q){
-  const v=(a.ans[q.id]||[]).join(', ')||'—',o=a.obs&&a.obs[q.id];
-  return `<div class="ans"><b>${esc(q.q)}</b> ${esc(v)}${o?`<br><i>Obs.: ${esc(o)}</i>`:''}</div>`;
+function linha(rotulo,valor,obs){
+  return `<div class="ans"><span>${esc(rotulo)}</span><div>${esc(valor||'—')}${obs?`<i>Obs.: ${esc(obs)}</i>`:''}</div></div>`;
 }
 function vReport(){
   const c=db.colabs.find(x=>x.id===ctx.id);
@@ -306,39 +331,33 @@ function vReport(){
   const ev=evalsOf(c.id),sc=ev.map(scoreOf),scored=sc.filter(s=>s!=null);
   const last=scored.length?scored[scored.length-1]:null;
   let trend='—';
-  if(scored.length>=2){const dlt=scored[scored.length-1]-scored[0];trend=Math.abs(dlt)<0.05?'Estável':(dlt>0?'Subiu ':'Caiu ')+Math.abs(dlt).toFixed(1)+' pontos desde a 1ª avaliação'}
+  if(scored.length>=2){const dlt=scored[scored.length-1]-scored[0];trend=Math.abs(dlt)<0.05?'Estável':(dlt>0?'Subiu ':'Caiu ')+Math.abs(dlt).toFixed(1)}
   const top=qs=>{const m={};ev.forEach(a=>qs.forEach(q=>(a.ans[q]||[]).forEach(v=>m[v]=(m[v]||0)+1)));
     const e=Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,5);
     return e.length?'<ul>'+e.map(([k,n])=>`<li>${esc(k)} (${n}×)</li>`).join('')+'</ul>':'<p>Sem registros.</p>'};
-  const bars=ev.filter((a,i)=>sc[i]!=null).map(a=>`<div class="row" style="margin:4px 0;flex-wrap:nowrap"><span style="width:90px">${fmt(a.data)}</span>
-      <div class="bar" style="flex:1"><i style="width:${scoreOf(a)*10}%"></i></div><b style="width:40px;text-align:right">${scoreTxt(scoreOf(a))}</b></div>`).join('')||'<p>Sem avaliações com nota.</p>';
+  const bars=ev.filter((a,i)=>sc[i]!=null).map(a=>`<div class="row barra" style="margin:6px 0;flex-wrap:nowrap"><span style="width:80px">${fmt(a.data)}</span>
+      <div class="bar" style="flex:1"><i style="width:${scoreOf(a)*10}%"></i></div><b style="width:34px;text-align:right">${scoreTxt(scoreOf(a))}</b></div>`).join('')||'<p>Sem avaliações com nota.</p>';
   const rows=ev.map(a=>`<tr><td>${fmt(a.data)}</td><td>${esc(a.gestor)}</td><td>${esc(first(a,'prazos'))}</td><td>${esc(first(a,'nivelcom'))}</td><td>${esc(first(a,'geral'))}</td><td>${scoreTxt(scoreOf(a))}</td></tr>`).join('');
-  const details=ev.map(a=>`<h2>Avaliação de ${fmt(a.data)} · Gestor: ${esc(a.gestor)}</h2>`+
-    SECTIONS.map(s=>`<h3>${esc(s.title)}</h3>`+s.qs.map(q=>ansLine(a,q)).join('')).join('')+
-    `<h3>Avaliação geral e acordos</h3>
-     <div class="ans"><b>Avaliação geral</b> ${esc(first(a,'geral'))}</div>
-     <div class="ans"><b>Justificativa</b> ${esc(a.obs&&a.obs.justificativa||'—')}</div>
-     <div class="ans"><b>Combinados</b> ${esc(a.obs&&a.obs.combinados||'—')}</div>
-     <div class="ans"><b>Colaborador ciente</b> ${esc(first(a,'ciente'))}</div>`).join('');
+  const details=ev.map(a=>`<h2 class="nova">Avaliação de ${fmt(a.data)} · Gestor: ${esc(a.gestor)} · Score ${scoreTxt(scoreOf(a))}</h2>`+
+    SECTIONS.map(s=>`<div class="bloco"><h3>${esc(s.title)}</h3>${s.qs.map(q=>linha(q.q,(a.ans[q.id]||[]).join(', '),a.obs&&a.obs[q.id])).join('')}</div>`).join('')+
+    `<div class="bloco"><h3>Avaliação geral e acordos</h3>${linha('Avaliação geral',first(a,'geral'))}${linha('Justificativa',a.obs&&a.obs.justificativa)}${linha('Combinados',a.obs&&a.obs.combinados)}${linha('Colaborador ciente',first(a,'ciente'))}</div>`).join('');
   const body=!ev.length?'<div class="empty">Este colaborador ainda não tem avaliações.</div>':`
-    <h2>Resumo</h2>
-    <table><tr><th>Avaliações realizadas</th><td>${ev.length}</td></tr>
-      <tr><th>Score médio</th><td>${scored.length?avg(scored).toFixed(1):'—'}</td></tr>
-      <tr><th>Último score</th><td>${last!=null?last.toFixed(1):'—'}</td></tr>
-      <tr><th>Evolução</th><td>${trend}</td></tr></table>
+    <div class="res"><div><span class="peq">Avaliações</span><b>${ev.length}</b></div>
+      <div><span class="peq">Score médio</span><b>${scored.length?avg(scored).toFixed(1):'—'}</b></div>
+      <div><span class="peq">Último score</span><b>${scoreTxt(last)}</b></div>
+      <div><span class="peq">Evolução desde a 1ª</span><b>${trend}</b></div></div>
     <h2>Evolução do score (0 a 10)</h2>${bars}
-    <h2>Pontos fortes mais citados</h2>${top(['destaca','impacto'])}
-    <h2>Pontos de melhoria mais citados</h2>${top(['dev','causa','compromisso'])}
+    <div class="duas"><div><h2>Pontos fortes mais citados</h2>${top(['destaca','impacto'])}</div>
+      <div><h2>Pontos de melhoria mais citados</h2>${top(['dev','causa','compromisso'])}</div></div>
     <h2>Histórico de avaliações</h2>
-    <table><tr><th>Data</th><th>Gestor</th><th>Prazos</th><th>Comunicação</th><th>Geral</th><th>Score</th></tr>${rows}</table>
-    <h2>Detalhes por avaliação</h2>${details}`;
+    <div class="rol"><table><tr><th>Data</th><th>Gestor</th><th>Prazos</th><th>Comunicação</th><th>Geral</th><th>Score</th></tr>${rows}</table></div>
+    ${details}`;
+  const dados=[c.cargo,c.cc&&'CC: '+c.cc,c.consorcio,c.local].filter(Boolean).map(esc).join(' · ');
   return `<div class="noprint row"><button class="back" data-act="voltarColab">← Voltar</button><button class="btn" data-act="imprimir">Imprimir / Salvar PDF</button></div>
     <div id="report">
-      <h1>${esc(c.nome)}</h1>
-      <p>${esc(c.cargo)} · CC: ${esc(c.cc)} · ${esc(c.consorcio)} · ${esc(c.local)}</p>
-      <p>Relatório de avaliação e one-on-one · gerado em ${new Date().toLocaleDateString('pt-BR')}</p>
+      <div class="topo"><div><h1>${esc(c.nome)}</h1><p>${dados}</p></div>
+        <div><b>COSAMPA · ADM</b><p class="peq">Relatório de avaliação e one-on-one<br>Gerado em ${new Date().toLocaleDateString('pt-BR')}</p></div></div>
       ${body}
-      <p style="margin-top:20px;font-size:11px;color:#777">Gerado pelo COSAMPA · ADM.</p>
     </div>`;
 }
 

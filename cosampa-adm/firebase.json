@@ -3,7 +3,8 @@
   "auth": { "providers": { "emailPassword": true } },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "testes/**", "**/*.md", "**/.*", "**/*.log", "**/node_modules/**"]
+    "ignore": ["firebase.json", "firestore.rules", "testes/**", "**/*.md", "**/.*", "**/*.log", "**/node_modules/**"],
+    "headers": [{ "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
   },
   "emulators": {
     "auth": { "port": 9099 },
